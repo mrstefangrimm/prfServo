@@ -21,34 +21,34 @@ public:
     _pwm.setPWMFreq(60);
   }
 
-  void get(float** params, float** backlashes) const {
+  void get(float** coefficients, float** backlashCoefficients) const {
     // LnR-Actuator, measured values (lng)
-    // params
+    // coefficients
     // 0  493
     // 10 394
     // 20 333
     // 30 275
     // 40 224
-    // backlashes
+    // backlash coefficients
     // 0  7
     // 10 4
     // 20 5
     // 30 4
     // 40 5
-    // Calculated polynomial parameters on: https://arachnoid.com/polysolve/
-    params[0][0] = 4.9244285714285723e+002;
-    params[0][1] = -1.1620238095238097e+001;
-    params[0][2] = 2.2571428571428570e-001;
-    params[0][3] = -2.5833333333333333e-003;
-    backlashes[0][0] = 6.8571428571428570e+000;
-    backlashes[0][1] = -3.5476190476190480e-001;
-    backlashes[0][2] = 1.4285714285714287e-002;
-    backlashes[0][3] = -1.6666666666666666e-004;
+    // Calculated polynomial coefficients on: https://arachnoid.com/polysolve/
+    coefficients[0][0] = 4.9244285714285723e+002;
+    coefficients[0][1] = -1.1620238095238097e+001;
+    coefficients[0][2] = 2.2571428571428570e-001;
+    coefficients[0][3] = -2.5833333333333333e-003;
+    backlashCoefficients[0][0] = 6.8571428571428570e+000;
+    backlashCoefficients[0][1] = -3.5476190476190480e-001;
+    backlashCoefficients[0][2] = 1.4285714285714287e-002;
+    backlashCoefficients[0][3] = -1.6666666666666666e-004;
 
     // transformation for the rotation is f(x) = x
-    params[1][0] = 0;
-    params[1][1] = 1;
-    backlashes[1][0] = 0;    
+    coefficients[1][0] = 0;
+    coefficients[1][1] = 1;
+    backlashCoefficients[1][0] = 0;    
   }
 
   void write(uint8_t num, uint16_t servoVal) {

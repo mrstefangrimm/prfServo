@@ -30,7 +30,29 @@ Released into the public domain.
 #include <Adafruit_PWMServoDriver.h>
 #include "prfServo.h"
 
-// The template prfDemoImplServoShield is for demonstration purposes. You going to write your own implementation for your project.
+// The template prfDemoImplServoShield is for demonstration purposes. You are going to write your own implementation for your project.
+template<typename T>
+class prfDemoImplServoShield :  public prfServoImplBase<> {
+  public:
+  void begin() {
+    pwm.begin();
+    pwm.setPWMFreq(60);
+  }
+
+  void get(float** coefficients) const {
+    for (int n=0; n<16; n++) {
+      coefficients[n][0] = 150;
+      coefficients[n][1] = 450;
+    }
+  }
+  
+  void write(uint8_t num, uint16_t servoVal) {
+    pwm.setPWM(num, 0, servoVal);
+  }
+  
+  private:
+  T pwm;
+};
 prfDemoImplServoShield<Adafruit_PWMServoDriver> impl;
 // default template arguments: uint32_t, float, uint16_t, float
 prfServo<> servo(&impl, 0x55555555); // 16 times '01'; 1st order polynomial; a + b*x

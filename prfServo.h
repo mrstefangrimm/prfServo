@@ -1,5 +1,5 @@
 /* prfServo.h - polynomial regression fit Servo (prfServo) Arduino Library 
- * Copyright (C) 2018-2019 by Stefan Grimm
+ * Copyright (C) 2018-2025 by Stefan Grimm
  *
  * This Library is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -16,8 +16,8 @@
  * <http://www.gnu.org/licenses/>.
  */
 
-#ifndef _PRFSERVO_H
-#define _PRFSERVO_H
+#ifndef prfServo_h
+#define prfServo_h
 
 #ifndef Arduino_h
 #include <Arduino.h>
@@ -32,8 +32,8 @@ class prfServoImplBase {
   virtual void begin() = 0;
   virtual void end() {};
   virtual void write(uint8_t num, TOUT servoVal) = 0;
-  virtual void get(TMATH** params) const {}
-  virtual void put(TMATH** params) {}
+  virtual void get(TMATH** coefficients) const {}
+  virtual void put(TMATH** coefficients) {}
   private:
   prfServoImplBase(const prfServoImplBase& s);
   prfServoImplBase& operator=(const prfServoImplBase& s);
@@ -50,24 +50,24 @@ class prfServo {
   }
   
   void begin() {
-    _params = new TMATH*[N] ();
+    _coefficients = new TMATH*[N] ();
     for(int i = 0; i < N; i++) {
       int ord = _order(i);
-      _params[i] = new TMATH[ord + 1] ();
+      _coefficients[i] = new TMATH[ord + 1] ();
     }
     _pImpl->begin();
-    _pImpl->get(_params);
+    _pImpl->get(_coefficients);
   }
   
   void end() {
     if (!_isDisposed()) {
-      _pImpl->put(_params);
+      _pImpl->put(_coefficients);
       _pImpl->end();
      _dispose();
     }
   }
   
-  void calcParams(uint8_t num, int numSamples, const TIN* positionValues, const TOUT* servoValues) {
+  void calcCoefficients(uint8_t num, int numSamples, const TIN* positionValues, const TOUT* servoValues) {
     
     // can be omitted with explicit template instantiation if values are float already.
     TMATH x[numSamples];
@@ -82,34 +82,34 @@ class prfServo {
       PolynomialRegression::fitIt(numSamples, x, y, ord, coffs);
       
       for (int n=0; n<=ord; n++) {
-        _params[num][n] = coffs[n];
+        _coefficients[num][n] = coffs[n];
       }
     }
   }
   
   void put() {
-    _pImpl->put(_params);
+    _pImpl->put(_coefficients);
   }
   
   void get() {
-    _pImpl->get(_params);
+    _pImpl->get(_coefficients);
   }
   
   void write(uint8_t num, TIN pos) {
     int ord = _order(num);
 
-    TMATH servoVal = _params[num][0];
+    TMATH servoVal = _coefficients[num][0];
     switch (ord) {
       default: return;
       case 0: break;
       case 1:
-        servoVal = _params[num][0] + _params[num][1] * pos;
+        servoVal = _coefficients[num][0] + _coefficients[num][1] * pos;
         break;      
       case 2:
-        servoVal = _params[num][0] + _params[num][1] * pos + _params[num][2] * pow(pos, 2);
+        servoVal = _coefficients[num][0] + _coefficients[num][1] * pos + _coefficients[num][2] * pow(pos, 2);
         break;      
       case 3:
-        servoVal = _params[num][0] + _params[num][1] * pos + _params[num][2] * pow(pos, 2) + _params[num][3] * pow(pos, 3);
+        servoVal = _coefficients[num][0] + _coefficients[num][1] * pos + _coefficients[num][2] * pow(pos, 2) + _coefficients[num][3] * pow(pos, 3);
         break;      
     }
     _pImpl->write(num, (TOUT)round(servoVal));
@@ -119,75 +119,21 @@ class prfServo {
   prfServo(const prfServo& s);
   prfServo& operator=(const prfServo& s);
   void _dispose() {
-    if (_params != 0) {
+    if (_coefficients != 0) {
       for (int i = 0; i < N; ++i) {
-        delete(_params[i]);
+        delete(_coefficients[i]);
       }
-      delete(_params);
-      _params = nullptr;
+      delete(_coefficients);
+      _coefficients = 0;
     }
   }  
-  bool _isDisposed() const { return _params == 0; }
+  bool _isDisposed() const { return _coefficients == 0; }
   int _order(int num) const { return ( (TORD)(_orderDesc << (2 * (N-1 - num)))) >> (2 * (N-1)); }
   prfServoImplBase<TOUT, TMATH>* _pImpl;
-  TMATH** _params = nullptr;
+  TMATH** _coefficients;
   const TORD _orderDesc;
   static const uint8_t N = sizeof(TORD) * 4;
 
 };
 
-template<typename T>
-class prfDemoImplServoShield :  public prfServoImplBase<> {
-  public:
-  void begin() {
-    pwm.begin();
-    pwm.setPWMFreq(60);
-  }
-
-  void get(float** params) const {
-    for (int n=0; n<16; n++) {
-      params[n][0] = 150;
-      params[n][1] = 450;
-    }
-  }
-  
-  void write(uint8_t num, uint16_t servoVal) {
-    pwm.setPWM(num, 0, servoVal);
-  }
-  
-  private:
-  T pwm;
-};
-
-template<typename T>
-class prfDemoImplServoLib :  public prfServoImplBase<uint8_t> {
-  public:
-  void begin() {
-    pinMode(9, OUTPUT);
-    pinMode(10, OUTPUT);
-
-    _servo0.attach(9);
-    _servo0.attach(10);
-  }
-
-  void get(float** params) const {
-    params[0][0] = 0;
-    params[0][1] = 180;
-    params[1][0] = 0;
-    params[1][1] = 180;
-  }
-  
-  void write(uint8_t num, uint8_t servoVal) {
-    if (num == 0) {
-      _servo0.write(servoVal);
-    } else {
-      _servo1.write(servoVal);
-    }
-  }
-  
-  private:
-  T _servo0, _servo1;
-};
-
 #endif
-

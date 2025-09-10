@@ -5,28 +5,35 @@
 Arduino library to control multiple servo motors. A polynomial transformation up to a degree of 3 transforms the used target position to the value written to the servo. The prfServo library is a wrapper for existing servo libraries such as *[Servo](https://www.arduino.cc/en/Reference/Servo)* or the *[Adafruit Servo Shield](https://www.adafruit.com/product/1411)*.
 
 ## Motivation
-Each servo motor you buy has its own characteristics. prfServo allows you to do a software calibration and accurately and synchronously move multiple servo motors.
+The translation from plus length to servo arm position is different for each servo motor. The table below shows the measured pulse widths of four servos.
 
-The table below shows the measured pulse lengths of four servos I own:
+| # | Servo arm at 0 &deg; | Servo arm at 180 &deg; | Range |
+| - | ------- | --------- | --------- |
+| 0 | 575 µs  | 2467 µs   | 1892 µs |
+|  1  |  687 µs | 2489 µs | 1802 µs |
+| 2 | 617 µs | 2370 µs | 1753 µs |
+| 3 | 713 µs | 2538 µs | 1825 µs |
 
-| # | 0 &deg; | 180 &deg; |
-| - | ------- | --------- |
-| 0 | 575 µs  | 2467 µs   |
-|  1  |  687 µs | 2489 µs |
-| 2 | 617 µs | 2370 µs |
-| 3 | 713 µs | 2538 µs |
+> The table shows the measured pulse widths of four different servos. The measurement was made with the Arduino Servo library (values >= 544 are treated as pulse widths and not position in degrees).
+
+
+
+Arduino's [Servo](https://www.arduino.cc/en/Reference/Servo) library has a hardcoded mapping `position = map(value, 0, 180, 544,  2400);`. According to this calculation, a servo arm is at 0 &deg; when the pulse width is 544 µs and 180 &deg; when the pulse width is 2400 µs. I didn't measure that on my servos.
+
+The prfServo library let's you define a polynomial for each servo motor. prfServo allows you to do a software calibration and accurately and synchronously move multiple servo motors.
 
 The goal is to use 0&deg; to 180&deg; in the main loop, even though different pulse length values are written  to each servo.
+
 ```c++
 void loop() {
   for (int angleDeg = 0; angleDeg < 180; angleDeg += 1) {
-    servoLib.write(0, angleDeg); servoLib.write(1, angleDeg);
-    servoLib.write(2, angleDeg); servoLib.write(3, angleDeg);
+    servoLib.write(0, angleDeg);  servoLib.write(1, angleDeg);
+    servoLib.write(2, angleDeg);  servoLib.write(3, angleDeg);
     delay(10);
   }
   for (int angleDeg = 180; angleDeg > 0; angleDeg -= 1) {
-    servoLib.write(0, angleDeg); servoLib.write(1, angleDeg);
-    servoLib.write(2, angleDeg); servoLib.write(3, angleDeg);
+    servoLib.write(0, angleDeg);  servoLib.write(1, angleDeg);
+    servoLib.write(2, angleDeg);  servoLib.write(3, angleDeg);
     delay(10);
   }
 }
@@ -47,11 +54,11 @@ Implement the **`begin()`** and **`write()`** methods: The example uses the Ardu
 
 class ServoPolyFit : public prfServoImplBase<uint16_t> {
 public:
-  void get(float** params) const {   
-    params[0][0] = 575; params[0][1] = 10.5;
-    params[1][0] = 687; params[1][1] = 10;
-    params[2][0] = 617; params[2][1] = 9.74;
-    params[3][0] = 713; params[3][1] = 10.1;
+  void get(float** coefficients) const {   
+    coefficients[0][0] = 575; coefficients[0][1] = 10.5;
+    coefficients[1][0] = 687; coefficients[1][1] = 10;
+    coefficients[2][0] = 617; coefficients[2][1] = 9.74;
+    coefficients[3][0] = 713; coefficients[3][1] = 10.1;
   }
   void begin() {
     pinMode(7, OUTPUT); pinMode(8, OUTPUT);
@@ -96,7 +103,7 @@ void setup() {
 ## Examples
 
 1. Examples in the examples folder
-1. [examples/ServoShield_LnRActuator_Demo](https://youtu.be/CnMcMh8CgUc) as video. Repeatability is not an issue. For longitudinal motion millimeters are used and for rotary motion degrees are used to position the pointer. The example instantiates the class `prfServo2`which uses two polynomials per servo and cancels the mechanical play
+1. [examples/ServoShield_LnRActuator_Demo](https://youtu.be/CnMcMh8CgUc) as video. Repeatability is not an issue. For longitudinal motion millimetres are used and for rotary motion degrees are used to position the pointer. The example instantiates the class `prfServo2`which uses two polynomials per servo and cancels the mechanical play
 1. [examples/ServoShield_PencilLeadDrive](https://youtu.be/KJdUGMOCTKk) as video. 4 properly calibrated and adjusted servos move a pencil lead around that is fixed in between. The *pencil lead drive* demo project uses polynomials with a degree of 3, determined with a five point calibration. The example instantiates the class `prfServo2` which uses two polynomials per servo and cancels the mechanical play
 
 ## Installation
@@ -105,7 +112,7 @@ void setup() {
 1. Remove the version number from the folder name
 1. Include either `prfServo.h` or `prfServo2.h` in your Arduino sketch
 1. Inherit a class from `prfServoImplBase` resp. `prfServo2ImplBase`. This class wraps the existing servo library
-1. Implement `get()`, `begin()` and `write()`. `get()` defines the polynomial parameters and `write()` writes the transformed values to the wrapped servo library
+1. Implement `get()`, `begin()` and `write()`. `get()` defines the polynomial coefficients and `write()` writes the transformed values to the wrapped servo library
 1. Instantiate an object of the type `prfServo` resp. `prfServo2`
 1. Use your prfServo object to (indirectly) write values to the servo library
 
@@ -117,11 +124,11 @@ Whereas the class `prfServo` is stateless and uses a linear transformation, the 
 
 **prfServo**
 
-![y_{n} = p_{n,0} + p_{n,1}x_{n} + p_{n,2}x_{n}^{2} + p_{n,3}x_{n}^{3}](res/Tex2Img_1563614209.png)
+![y_{n} = c_{0} + c_{1}x + c_{2}x^{2} + c_{3}x^{3}](res/Tex2Img_1563614209.png)
 
 **prfServo2**
 
-![ y_{n} = \begin{cases}p_{n,0} + p_{n,1}x_{n} + p_{n,2}x_{n}^{2} + p_{n,3}x_{n}^{3} & x_{n} > x_{n-1}\\p_{n,0} + p_{n,1}x_{n} + p_{n,2}x_{n}^{2} + p_{n,3}x_{n}^{3} + b_{n,0} + b_{n,1}x_{n} + b_{n,2}x_{n}^{2} + b_{n,3}x_{n}^{3} & x_{n} < x_{n-1}\end{cases}](res/Tex2Img_1563614995.png)
+![y_{n} = \begin{cases}c_{0} + c_{1}x_{n} + c_{2}x_{n}^{2} + c_{3}x_{n}^{3} & x_{n} > x_{n-1}\\c_{0} + c_{1}x_{n} + c_{2}x_{n}^{2} + c_{3}x_{n}^{3} + b_{0} + b_{1}x_{n} + b_{2}x_{n}^{2} + b_{3}x_{n}^{3} & x_{n} < x_{n-1}\end{cases}](res/Tex2Img_1563614995.png)
 
 
 ### Template parameters

@@ -22,7 +22,7 @@ public:
     _servo1.attach(9);
   }
 
-  void get(float** params, float** backlashes) const {
+  void get(float** coefficients, float** backlashCoefficients) const {
     // LnR-Actuator, measured values (lng)
     // params
     // 0  2180
@@ -37,18 +37,18 @@ public:
     // 30  5
     // 40 10
     // Calculated polynomial parameters on: https://arachnoid.com/polysolve/
-    params[0][0] = 2.1798571428571426e+003;
-    params[0][1] = -5.2488095238095240e+001;
-    params[0][2] = 1.0892857142857144e+000;
-    params[0][3] = -1.3333333333333334e-002;
-    backlashes[0][0] = 1.4285714285714280e-001;
-    backlashes[0][1] = -1.7857142857142860e-001;
-    backlashes[0][2] = 1.0714285714285714e-002;
+    coefficients[0][0] = 2.1798571428571426e+003;
+    coefficients[0][1] = -5.2488095238095240e+001;
+    coefficients[0][2] = 1.0892857142857144e+000;
+    coefficients[0][3] = -1.3333333333333334e-002;
+    backlashCoefficients[0][0] = 1.4285714285714280e-001;
+    backlashCoefficients[0][1] = -1.7857142857142860e-001;
+    backlashCoefficients[0][2] = 1.0714285714285714e-002;
 
     // transformation for the rotation is f(x) = x
-    params[1][0] = 1880;
-    params[1][1] = -4;
-    backlashes[1][0] = 0;    
+    coefficients[1][0] = 1880;
+    coefficients[1][1] = -4;
+    backlashCoefficients[1][0] = 0;    
   }
 
   void write(uint8_t num, uint16_t servoVal) {
