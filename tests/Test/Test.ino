@@ -1,7 +1,7 @@
 /*
 Unit tests for the prfServo Arduino library
 
-Written by Stefan Grimm, 2019.
+Written by Stefan Grimm, 2019 - 2025.
 Released into the public domain.
 */
 
@@ -14,14 +14,14 @@ class prfServoImplMockUnit16 : public prfServoImplBase<uint16_t, double>
 {
 public:
 
-  void(*getStub)(double** params);
-  void get(double** params) const override {
-    getStub(params);
+  void(*getStub)(double** coefficients);
+  void get(double** coefficients) const override {
+    getStub(coefficients);
   }
 
   double** putStub;
-  void put(double** params)  override {
-    putStub = params;
+  void put(double** coefficients)  override {
+    putStub = coefficients;
   }
 
   void begin() override {
@@ -40,9 +40,9 @@ class prfServoImplMockInt32 : public prfServoImplBase<int32_t>
 {
 public:
 
-  void(*getStub)(float** params);
-  void get(float** params) const override {
-    getStub(params);
+  void(*getStub)(float** coefficients);
+  void get(float** coefficients) const override {
+    getStub(coefficients);
   }
 
   void begin() override {
@@ -57,128 +57,128 @@ public:
 
 };
 
-void getResults4Servo(double** params) {
-  params[0][0] = 100;
-  params[0][1] = 10;
-  params[1][0] = 100;
-  params[1][1] = 10;
-  params[1][2] = 5;
-  params[2][0] = 100;
-  params[2][1] = 10;
-  params[2][2] = 5;
-  params[2][3] = 2;
-  params[3][0] = 80;
+void getResults4Servo(double** coefficients) {
+  coefficients[0][0] = 100;
+  coefficients[0][1] = 10;
+  coefficients[1][0] = 100;
+  coefficients[1][1] = 10;
+  coefficients[1][2] = 5;
+  coefficients[2][0] = 100;
+  coefficients[2][1] = 10;
+  coefficients[2][2] = 5;
+  coefficients[2][3] = 2;
+  coefficients[3][0] = 80;
 }
 
-void getResults8Servo(double** params) {
-  params[0][0] = 100;
-  params[0][1] = 10;
-  params[1][0] = 100;
-  params[1][1] = 10;
-  params[2][0] = 100;
-  params[2][1] = 10;
-  params[3][0] = 100;
-  params[3][1] = 10;
-  params[4][0] = 100;
-  params[4][1] = 10;
-  params[5][0] = 100;
-  params[5][1] = 10;
-  params[6][0] = 100;
-  params[6][1] = 10;
-  params[7][0] = 100;
-  params[7][1] = 10;
+void getResults8Servo(double** coefficients) {
+  coefficients[0][0] = 100;
+  coefficients[0][1] = 10;
+  coefficients[1][0] = 100;
+  coefficients[1][1] = 10;
+  coefficients[2][0] = 100;
+  coefficients[2][1] = 10;
+  coefficients[3][0] = 100;
+  coefficients[3][1] = 10;
+  coefficients[4][0] = 100;
+  coefficients[4][1] = 10;
+  coefficients[5][0] = 100;
+  coefficients[5][1] = 10;
+  coefficients[6][0] = 100;
+  coefficients[6][1] = 10;
+  coefficients[7][0] = 100;
+  coefficients[7][1] = 10;
 }
 
-void getResults16Servo(double** params) {
-  params[0][0] = 100;
-  params[0][1] = 10;
-  params[1][0] = 100;
-  params[1][1] = 10;
-  params[2][0] = 100;
-  params[2][1] = 10;
-  params[3][0] = 100;
-  params[3][1] = 10;
-  params[4][0] = 100;
-  params[4][1] = 10;
-  params[5][0] = 100;
-  params[5][1] = 10;
-  params[6][0] = 100;
-  params[6][1] = 10;
-  params[7][0] = 100;
-  params[7][1] = 10;
-  params[8][0] = 100;
-  params[8][1] = 10;
-  params[9][0] = 100;
-  params[9][1] = 10;
-  params[10][0] = 100;
-  params[10][1] = 10;
-  params[11][0] = 100;
-  params[11][1] = 10;
-  params[12][0] = 100;
-  params[12][1] = 10;
-  params[13][0] = 100;
-  params[13][1] = 10;
-  params[14][0] = 100;
-  params[14][1] = 10;
-  params[15][0] = 100;
-  params[15][1] = 10;
+void getResults16Servo(double** coefficients) {
+  coefficients[0][0] = 100;
+  coefficients[0][1] = 10;
+  coefficients[1][0] = 100;
+  coefficients[1][1] = 10;
+  coefficients[2][0] = 100;
+  coefficients[2][1] = 10;
+  coefficients[3][0] = 100;
+  coefficients[3][1] = 10;
+  coefficients[4][0] = 100;
+  coefficients[4][1] = 10;
+  coefficients[5][0] = 100;
+  coefficients[5][1] = 10;
+  coefficients[6][0] = 100;
+  coefficients[6][1] = 10;
+  coefficients[7][0] = 100;
+  coefficients[7][1] = 10;
+  coefficients[8][0] = 100;
+  coefficients[8][1] = 10;
+  coefficients[9][0] = 100;
+  coefficients[9][1] = 10;
+  coefficients[10][0] = 100;
+  coefficients[10][1] = 10;
+  coefficients[11][0] = 100;
+  coefficients[11][1] = 10;
+  coefficients[12][0] = 100;
+  coefficients[12][1] = 10;
+  coefficients[13][0] = 100;
+  coefficients[13][1] = 10;
+  coefficients[14][0] = 100;
+  coefficients[14][1] = 10;
+  coefficients[15][0] = 100;
+  coefficients[15][1] = 10;
 }
 
-void getResults4Servos_SignedOutcome(float** params) {
-  params[0][0] = 100;
-  params[0][1] = 1000;
-  params[1][0] = 100;
-  params[1][1] = 1000;
-  params[1][2] = -10000;
-  params[2][0] = 100;
-  params[2][1] = 1000;
-  params[2][2] = -10000;
-  params[2][3] = 200000;
-  params[3][0] = -100;
-  params[3][1] = 10;
+void getResults4Servos_SignedOutcome(float** coefficients) {
+  coefficients[0][0] = 100;
+  coefficients[0][1] = 1000;
+  coefficients[1][0] = 100;
+  coefficients[1][1] = 1000;
+  coefficients[1][2] = -10000;
+  coefficients[2][0] = 100;
+  coefficients[2][1] = 1000;
+  coefficients[2][2] = -10000;
+  coefficients[2][3] = 200000;
+  coefficients[3][0] = -100;
+  coefficients[3][1] = 10;
 }
 
-void getResults10Servo(double** params) {
+void getResults10Servo(double** coefficients) {
   // LURTN
-  params[0][0] = 1.2942268654268088e+002;
-  params[0][1] = 1.6668375402407262e+000;
+  coefficients[0][0] = 1.2942268654268088e+002;
+  coefficients[0][1] = 1.6668375402407262e+000;
   // LULNG
-  params[1][0] = 5.5452380952380930e+002;
-  params[1][1] = -2.6484593837534930e+000;
-  params[1][2] = 1.1929477673422232e-002;
-  params[1][3] = -2.7138883234954693e-005;
+  coefficients[1][0] = 5.5452380952380930e+002;
+  coefficients[1][1] = -2.6484593837534930e+000;
+  coefficients[1][2] = 1.1929477673422232e-002;
+  coefficients[1][3] = -2.7138883234954693e-005;
   // LLRTN
-  params[2][0] = 1.5442914556378040e+002;
-  params[2][1] = 1.5882527835305206e+000;
+  coefficients[2][0] = 1.5442914556378040e+002;
+  coefficients[2][1] = 1.5882527835305206e+000;
   // LLLNG
-  params[3][0] = 1.3666666666666668e+002;
-  params[3][1] = 2.8253968253968250e+000;
-  params[3][2] = -1.3016971494480146e-002;
-  params[3][3] = 3.0757400999615536e-005;
+  coefficients[3][0] = 1.3666666666666668e+002;
+  coefficients[3][1] = 2.8253968253968250e+000;
+  coefficients[3][2] = -1.3016971494480146e-002;
+  coefficients[3][3] = 3.0757400999615536e-005;
   // RLLNG
-  params[4][0] = 5.7880952380952260e+002;
-  params[4][1] = -2.3641456582632174e+000;
-  params[4][2] = 9.3590377327392710e-003;
-  params[4][3] = -2.1711106587961670e-005;
+  coefficients[4][0] = 5.7880952380952260e+002;
+  coefficients[4][1] = -2.3641456582632174e+000;
+  coefficients[4][2] = 9.3590377327392710e-003;
+  coefficients[4][3] = -2.1711106587961670e-005;
   // RLRTN
-  params[5][0] = 1.3774938998134064e+002;
-  params[5][1] = 1.5490885603559636e+000;
+  coefficients[5][0] = 1.3774938998134064e+002;
+  coefficients[5][1] = 1.5490885603559636e+000;
   // RULNG
-  params[6][0] = 1.8559523809523685e+002;
-  params[6][1] = 2.1031746031746907e+000;
-  params[6][2] = -7.4147305981224840e-003;
-  params[6][3] = 1.8092588823305492e-005;
+  coefficients[6][0] = 1.8559523809523685e+002;
+  coefficients[6][1] = 2.1031746031746907e+000;
+  coefficients[6][2] = -7.4147305981224840e-003;
+  coefficients[6][3] = 1.8092588823305492e-005;
   // RURTN
-  params[7][0] = 1.6024944124341286e+002;
-  params[7][1] = 1.6079886813344540e+000;
+  coefficients[7][0] = 1.6024944124341286e+002;
+  coefficients[7][1] = 1.6079886813344540e+000;
   // GALNG
-  params[8][0] = 5.3464285714285590e+002;
-  params[8][1] = -2.8109243697478114e+000;
-  params[8][2] = 1.3346515076618000e-002;
-  params[8][3] = -3.2566659881943620e-005;
+  coefficients[8][0] = 5.3464285714285590e+002;
+  coefficients[8][1] = -2.8109243697478114e+000;
+  coefficients[8][2] = 1.3346515076618000e-002;
+  coefficients[8][3] = -3.2566659881943620e-005;
   // GARTN
-  params[9][0] = 1.4526246180975622e+002;
-  params[9][1] = 1.5686194098710244e+000;
+  coefficients[9][0] = 1.4526246180975622e+002;
+  coefficients[9][1] = 1.5686194098710244e+000;
 }
 
 test(test_4_Servos_polynomials_of_different_order) {
@@ -343,14 +343,14 @@ test(test_4_Servos_calculate_polynomials_of_different_order) {
 
   // Servo 0: order 1, 100 + 10*x
   impl.putStub = 0;
-  fourServos.calcParams(0, 11, posVals, servoVals);
+  fourServos.calcCoefficients(0, 11, posVals, servoVals);
   fourServos.put();
   assertEqual((int32_t)(2.2476862266620912e+002 * 1000), (int32_t)(impl.putStub[0][0] * 1000));
   assertEqual((int32_t)(9.6253225047978540e-001 * 1000), (int32_t)(impl.putStub[0][1] * 1000));
 
   // Servo 1: order 2, 100 + 10*x + 5*x*x
   impl.putStub = 0;
-  fourServos.calcParams(1, 11, posVals, servoVals);
+  fourServos.calcCoefficients(1, 11, posVals, servoVals);
   fourServos.put();
   assertEqual((int32_t)(2.1355799352017670e+002 * 1000), (int32_t)(impl.putStub[1][0] * 1000));
   assertEqual((int32_t)(1.2564787305597670e+000 * 1000), (int32_t)(impl.putStub[1][1] * 1000));
@@ -358,7 +358,7 @@ test(test_4_Servos_calculate_polynomials_of_different_order) {
 
   // Servo 3: order 3, 100 + 10*x + 5*x*x + 2*x*x*x
   impl.putStub = 0;
-  fourServos.calcParams(2, 11, posVals, servoVals);
+  fourServos.calcCoefficients(2, 11, posVals, servoVals);
   fourServos.put();
   assertEqual((int32_t)(2.0865618530477138e+002 * 10), (int32_t)(impl.putStub[2][0] * 10));
   assertEqual((int32_t)(1.5628575572799290e+000 * 1000), (int32_t)(impl.putStub[2][1] * 1000));

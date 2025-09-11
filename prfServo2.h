@@ -1,5 +1,5 @@
 /* prfServo2.h - polynomial regression fit Servo (prfServo) Arduino Library 
- * Copyright (C) 2019 - 2021 by Stefan Grimm
+ * Copyright (C) 2019 - 2025 by Stefan Grimm
  *
  * This Library is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -16,10 +16,12 @@
  * <http://www.gnu.org/licenses/>.
  */
 
-#ifndef _PRFSERVO2_H
-#define _PRFSERVO2_H
+#ifndef prfServo2_h
+#define prfServo2_h
 
-#include "Arduino.h"
+#ifndef Arduino_h
+#include <Arduino.h>
+#endif
 
 template<typename TOUT = uint16_t, typename TMATH = float>
 class prfServo2ImplBase {
@@ -28,7 +30,7 @@ class prfServo2ImplBase {
   virtual void begin() = 0;
   virtual void end() {};
   virtual void write(uint8_t num, TOUT servoVal) = 0;
-  virtual void get(TMATH** params, TMATH** backlashs) const {}
+  virtual void get(TMATH** coefficients, TMATH** backlashCoefficients) const {}
   private:
   prfServo2ImplBase(const prfServo2ImplBase& s);
   prfServo2ImplBase& operator=(const prfServo2ImplBase& s);
@@ -47,18 +49,18 @@ class prfServo2 {
   }
   
   void begin() {
-    _params = new TMATH*[N] ();
+    _coefficients = new TMATH*[N] ();
     for(int i = 0; i < N; i++) {
       int ord = _order(i);
-      _params[i] = new TMATH[ord + 1] ();
+      _coefficients[i] = new TMATH[ord + 1] ();
     }
-    _backlashes = new TMATH*[N]();
+    _backlasheCoefficients = new TMATH*[N]();
     for (int i = 0; i < N; i++) {
       int ord2 = _orderBacklash(i);
-      _backlashes[i] = new TMATH[ord2 + 1]();
+      _backlasheCoefficients[i] = new TMATH[ord2 + 1]();
     }
     _pImpl->begin();
-    _pImpl->get(_params, _backlashes);
+    _pImpl->get(_coefficients, _backlasheCoefficients);
   }
   
   void end() {
@@ -69,25 +71,25 @@ class prfServo2 {
   }
     
   void get() {
-    _pImpl->get(_params);
+    _pImpl->get(_coefficients, _backlasheCoefficients);
   }
   
   void write(uint8_t num, TIN pos) {
 
     bool movesBack = pos < _currentPosIn[num];
 
-    TMATH servoVal = _params[num][0];
+    TMATH servoVal = _coefficients[num][0];
     switch (_order(num)) {
       default: return;
       case 0: break;
       case 1:
-        servoVal = _params[num][0] + _params[num][1] * pos;
+        servoVal = _coefficients[num][0] + _coefficients[num][1] * pos;
         break;
       case 2:
-        servoVal = _params[num][0] + _params[num][1] * pos + _params[num][2] * pow(pos, 2);
+        servoVal = _coefficients[num][0] + _coefficients[num][1] * pos + _coefficients[num][2] * pow(pos, 2);
         break;
       case 3:
-        servoVal = _params[num][0] + _params[num][1] * pos + _params[num][2] * pow(pos, 2) + _params[num][3] * pow(pos, 3);
+        servoVal = _coefficients[num][0] + _coefficients[num][1] * pos + _coefficients[num][2] * pow(pos, 2) + _coefficients[num][3] * pow(pos, 3);
         break;
     }
 
@@ -96,16 +98,16 @@ class prfServo2 {
       switch (_orderBacklash(num)) {
         default: return;
         case 0:
-          servoVal += _backlashes[num][0];
+          servoVal += _backlasheCoefficients[num][0];
           break;
         case 1:
-          servoVal += _backlashes[num][0] + _backlashes[num][1] * pos;
+          servoVal += _backlasheCoefficients[num][0] + _backlasheCoefficients[num][1] * pos;
           break;
         case 2:
-          servoVal += _backlashes[num][0] + _backlashes[num][1] * pos + _backlashes[num][2] * pow(pos, 2);
+          servoVal += _backlasheCoefficients[num][0] + _backlasheCoefficients[num][1] * pos + _backlasheCoefficients[num][2] * pow(pos, 2);
           break;
         case 3:
-          servoVal += _backlashes[num][0] + _backlashes[num][1] * pos + _backlashes[num][2] * pow(pos, 2) + _backlashes[num][3] * pow(pos, 3);
+          servoVal += _backlasheCoefficients[num][0] + _backlasheCoefficients[num][1] * pos + _backlasheCoefficients[num][2] * pow(pos, 2) + _backlasheCoefficients[num][3] * pow(pos, 3);
           break;
       }
     }
@@ -118,27 +120,27 @@ class prfServo2 {
   prfServo2(const prfServo2& s);
   prfServo2& operator=(const prfServo2& s);
   void _dispose() {
-    if (_params != 0) {
+    if (_coefficients != 0) {
       for (int i = 0; i < N; ++i) {
-        delete(_params[i]);
+        delete(_coefficients[i]);
       }
-      delete(_params);
-      _params = 0;
+      delete(_coefficients);
+      _coefficients = 0;
     }
-    if (_backlashes != 0) {
+    if (_backlasheCoefficients != 0) {
       for (int i = 0; i < N; ++i) {
-        delete(_backlashes[i]);
+        delete(_backlasheCoefficients[i]);
       }
-      delete(_backlashes);
-      _backlashes = 0;
+      delete(_backlasheCoefficients);
+      _backlasheCoefficients = 0;
     }
   }
-  bool _isDisposed() const { return _params == 0; }
+  bool _isDisposed() const { return _coefficients == 0; }
   int _order(int num) const { return ( (TORD)(_orderDesc << (2 * (N-1 - num)))) >> (2 * (N-1)); }
   int _orderBacklash(int num) const { return ((TORD)(_orderDescBacklash << (2 * (N - 1 - num)))) >> (2 * (N - 1)); }
   prfServo2ImplBase<TOUT, TMATH>* _pImpl;
-  TMATH** _params;
-  TMATH** _backlashes;
+  TMATH** _coefficients;
+  TMATH** _backlasheCoefficients;
   const TORD _orderDesc;
   const TORD _orderDescBacklash;
   static const uint8_t N = sizeof(TORD) * 4;
@@ -146,4 +148,3 @@ class prfServo2 {
 };
 
 #endif
-

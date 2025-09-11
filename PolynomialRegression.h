@@ -1,5 +1,5 @@
-#ifndef _POLYNOMIAL_REGRESSION_H
-#define _POLYNOMIAL_REGRESSION_H
+#ifndef PolynomialRegression_h
+#define PolynomialRegression_h
 
 /**
 * Copied from: https://gist.github.com/chrisengelsma/108f7ab0a746323beaaf7d6634cf4add

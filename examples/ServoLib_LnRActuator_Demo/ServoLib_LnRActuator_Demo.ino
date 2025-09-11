@@ -6,7 +6,7 @@ This example uses the Adafruit 16-channel PWM & Servo Shield
 The program demonstrates sub-millimeter accuracy of the LnR-Actuator
 -> https://www.instructables.com/id/Linear-and-Rotation-Actuator/
 
-Written by Stefan Grimm, 2019 - 2021.
+Written by Stefan Grimm, 2019 - 2025.
 Released into the public domain.
 */
 
@@ -22,33 +22,33 @@ public:
     _servo1.attach(9);
   }
 
-  void get(float** params, float** backlashes) const {
+  void get(float** coefficients, float** backlashCoefficients) const {
     // LnR-Actuator, measured values (lng)
-    // params
+    // coefficients
     // 0  2180
     // 10 1750
     // 20 1460
     // 30 1225
     // 40  970
-    // backlashes
+    // backlash coefficients
     // 0   0
     // 10  0
     // 20  0
     // 30  5
     // 40 10
-    // Calculated polynomial parameters on: https://arachnoid.com/polysolve/
-    params[0][0] = 2.1798571428571426e+003;
-    params[0][1] = -5.2488095238095240e+001;
-    params[0][2] = 1.0892857142857144e+000;
-    params[0][3] = -1.3333333333333334e-002;
-    backlashes[0][0] = 1.4285714285714280e-001;
-    backlashes[0][1] = -1.7857142857142860e-001;
-    backlashes[0][2] = 1.0714285714285714e-002;
+    // Calculated polynomial coefficients on: https://arachnoid.com/polysolve/
+    coefficients[0][0] = 2.1798571428571426e+003;
+    coefficients[0][1] = -5.2488095238095240e+001;
+    coefficients[0][2] = 1.0892857142857144e+000;
+    coefficients[0][3] = -1.3333333333333334e-002;
+    backlashCoefficients[0][0] = 1.4285714285714280e-001;
+    backlashCoefficients[0][1] = -1.7857142857142860e-001;
+    backlashCoefficients[0][2] = 1.0714285714285714e-002;
 
     // transformation for the rotation is f(x) = x
-    params[1][0] = 1880;
-    params[1][1] = -4;
-    backlashes[1][0] = 0;    
+    coefficients[1][0] = 1880;
+    coefficients[1][1] = -4;
+    backlashCoefficients[1][0] = 0;    
   }
 
   void write(uint8_t num, uint16_t servoVal) {

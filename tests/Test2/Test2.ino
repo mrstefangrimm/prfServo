@@ -1,7 +1,7 @@
 /*
 Unit tests for the prfServo2 Arduino library
 
-Written by Stefan Grimm, 2019 - 2021.
+Written by Stefan Grimm, 2019 - 2025.
 Released into the public domain.
 */
 
@@ -14,9 +14,9 @@ class prfServoImplMockUnit16 : public prfServo2ImplBase<uint16_t, double>
 {
 public:
 
-  void(*getStub)(double** params, double** backlashes);
-  void get(double** params, double** backlashes) const override {
-    getStub(params, backlashes);
+  void(*getStub)(double** coefficientss, double** backlashCoefficients);
+  void get(double** coefficients, double** backlashCoefficients) const override {
+    getStub(coefficients, backlashCoefficients);
   }
 
   void begin() override {
@@ -35,9 +35,9 @@ class prfServoImplMockInt32 : public prfServo2ImplBase<int32_t>
 {
 public:
 
-  void(*getStub)(float** params, float** params2);
-  void get(float** params, float** params2) const override {
-    getStub(params, params2);
+  void(*getStub)(float** coefficients, float** backlashCoefficients);
+  void get(float** coefficients, float** backlashCoefficients) const override {
+    getStub(coefficients, backlashCoefficients);
   }
 
   void begin() override {
@@ -52,204 +52,204 @@ public:
 
 };
 
-void getResults4Servo(double** params, double** backlashes) {
-  params[0][0] = 100;
-  params[0][1] = 10;
-  params[1][0] = 100;
-  params[1][1] = 10;
-  params[1][2] = 5;
-  params[2][0] = 100;
-  params[2][1] = 10;
-  params[2][2] = 5;
-  params[2][3] = 2;
-  params[3][0] = 80;
-  backlashes[0][0] = 40;
-  backlashes[1][0] = 30;
-  backlashes[2][0] = 20;
-  backlashes[3][0] = 10;
+void getResults4Servo(double** coefficients, double** backlashCoefficients) {
+  coefficients[0][0] = 100;
+  coefficients[0][1] = 10;
+  coefficients[1][0] = 100;
+  coefficients[1][1] = 10;
+  coefficients[1][2] = 5;
+  coefficients[2][0] = 100;
+  coefficients[2][1] = 10;
+  coefficients[2][2] = 5;
+  coefficients[2][3] = 2;
+  coefficients[3][0] = 80;
+  backlashCoefficients[0][0] = 40;
+  backlashCoefficients[1][0] = 30;
+  backlashCoefficients[2][0] = 20;
+  backlashCoefficients[3][0] = 10;
 }
 
-void getResults4ServoInverse(double** params, double** backlashes) {
-  params[0][0] = 400;
-  params[1][0] = 300;
-  params[2][0] = 200;
-  params[3][0] = 100;
-  backlashes[0][0] = -100;
-  backlashes[0][1] = -10;
-  backlashes[1][0] = -100;
-  backlashes[1][1] = -10;
-  backlashes[1][2] = -5;
-  backlashes[2][0] = -100;
-  backlashes[2][1] = -10;
-  backlashes[2][2] = -5;
-  backlashes[2][3] = -2;
-  backlashes[3][0] = -80;
+void getResults4ServoInverse(double** coefficients, double** backlashCoefficients) {
+  coefficients[0][0] = 400;
+  coefficients[1][0] = 300;
+  coefficients[2][0] = 200;
+  coefficients[3][0] = 100;
+  backlashCoefficients[0][0] = -100;
+  backlashCoefficients[0][1] = -10;
+  backlashCoefficients[1][0] = -100;
+  backlashCoefficients[1][1] = -10;
+  backlashCoefficients[1][2] = -5;
+  backlashCoefficients[2][0] = -100;
+  backlashCoefficients[2][1] = -10;
+  backlashCoefficients[2][2] = -5;
+  backlashCoefficients[2][3] = -2;
+  backlashCoefficients[3][0] = -80;
 }
 
-void getResults4ServoNegativeBacklashes(double** params, double** backlashes) {
-  params[0][0] = 100;
-  params[0][1] = 10;
-  params[1][0] = 100;
-  params[1][1] = 10;
-  params[2][0] = 100;
-  params[2][1] = 10;
-  params[3][0] = 100;
-  params[3][1] = 10;
-  backlashes[0][0] = -0;
-  backlashes[1][0] = -10;
-  backlashes[2][0] = -20;
-  backlashes[3][0] = -30;
+void getResults4ServoNegativeBacklashes(double** coefficients, double** backlashCoefficients) {
+  coefficients[0][0] = 100;
+  coefficients[0][1] = 10;
+  coefficients[1][0] = 100;
+  coefficients[1][1] = 10;
+  coefficients[2][0] = 100;
+  coefficients[2][1] = 10;
+  coefficients[3][0] = 100;
+  coefficients[3][1] = 10;
+  backlashCoefficients[0][0] = -0;
+  backlashCoefficients[1][0] = -10;
+  backlashCoefficients[2][0] = -20;
+  backlashCoefficients[3][0] = -30;
 }
 
-void getResults8Servo(double** params, double** backlashes) {
-  params[0][0] = 100;
-  params[0][1] = 10;
-  params[1][0] = 100;
-  params[1][1] = 10;
-  params[2][0] = 100;
-  params[2][1] = 10;
-  params[3][0] = 100;
-  params[3][1] = 10;
-  params[4][0] = 100;
-  params[4][1] = 10;
-  params[5][0] = 100;
-  params[5][1] = 10;
-  params[6][0] = 100;
-  params[6][1] = 10;
-  params[7][0] = 100;
-  params[7][1] = 10;
-  backlashes[0][0] = 10;
-  backlashes[1][0] = 10;
-  backlashes[2][0] = 10;
-  backlashes[3][0] = 10;
-  backlashes[4][0] = 10;
-  backlashes[5][0] = 10;
-  backlashes[6][0] = 10;
-  backlashes[7][0] = 10;
+void getResults8Servo(double** coefficients, double** backlashCoefficients) {
+  coefficients[0][0] = 100;
+  coefficients[0][1] = 10;
+  coefficients[1][0] = 100;
+  coefficients[1][1] = 10;
+  coefficients[2][0] = 100;
+  coefficients[2][1] = 10;
+  coefficients[3][0] = 100;
+  coefficients[3][1] = 10;
+  coefficients[4][0] = 100;
+  coefficients[4][1] = 10;
+  coefficients[5][0] = 100;
+  coefficients[5][1] = 10;
+  coefficients[6][0] = 100;
+  coefficients[6][1] = 10;
+  coefficients[7][0] = 100;
+  coefficients[7][1] = 10;
+  backlashCoefficients[0][0] = 10;
+  backlashCoefficients[1][0] = 10;
+  backlashCoefficients[2][0] = 10;
+  backlashCoefficients[3][0] = 10;
+  backlashCoefficients[4][0] = 10;
+  backlashCoefficients[5][0] = 10;
+  backlashCoefficients[6][0] = 10;
+  backlashCoefficients[7][0] = 10;
 }
 
-void getResults16Servo(double** params, double** backlashes) {
-  params[0][0] = 100;
-  params[0][1] = 10;
-  params[1][0] = 100;
-  params[1][1] = 10;
-  params[2][0] = 100;
-  params[2][1] = 10;
-  params[3][0] = 100;
-  params[3][1] = 10;
-  params[4][0] = 100;
-  params[4][1] = 10;
-  params[5][0] = 100;
-  params[5][1] = 10;
-  params[6][0] = 100;
-  params[6][1] = 10;
-  params[7][0] = 100;
-  params[7][1] = 10;
-  params[8][0] = 100;
-  params[8][1] = 10;
-  params[9][0] = 100;
-  params[9][1] = 10;
-  params[10][0] = 100;
-  params[10][1] = 10;
-  params[11][0] = 100;
-  params[11][1] = 10;
-  params[12][0] = 100;
-  params[12][1] = 10;
-  params[13][0] = 100;
-  params[13][1] = 10;
-  params[14][0] = 100;
-  params[14][1] = 10;
-  params[15][0] = 100;
-  params[15][1] = 10;
-  backlashes[0][0] = 10;
-  backlashes[1][0] = 10;
-  backlashes[2][0] = 10;
-  backlashes[3][0] = 10;
-  backlashes[4][0] = 10;
-  backlashes[5][0] = 10;
-  backlashes[6][0] = 10;
-  backlashes[7][0] = 10;
-  backlashes[8][0] = 10;
-  backlashes[9][0] = 10;
-  backlashes[10][0] = 10;
-  backlashes[11][0] = 10;
-  backlashes[12][0] = 10;
-  backlashes[13][0] = 10;
-  backlashes[14][0] = 10;
-  backlashes[15][0] = 10;
+void getResults16Servo(double** coefficients, double** backlashCoefficients) {
+  coefficients[0][0] = 100;
+  coefficients[0][1] = 10;
+  coefficients[1][0] = 100;
+  coefficients[1][1] = 10;
+  coefficients[2][0] = 100;
+  coefficients[2][1] = 10;
+  coefficients[3][0] = 100;
+  coefficients[3][1] = 10;
+  coefficients[4][0] = 100;
+  coefficients[4][1] = 10;
+  coefficients[5][0] = 100;
+  coefficients[5][1] = 10;
+  coefficients[6][0] = 100;
+  coefficients[6][1] = 10;
+  coefficients[7][0] = 100;
+  coefficients[7][1] = 10;
+  coefficients[8][0] = 100;
+  coefficients[8][1] = 10;
+  coefficients[9][0] = 100;
+  coefficients[9][1] = 10;
+  coefficients[10][0] = 100;
+  coefficients[10][1] = 10;
+  coefficients[11][0] = 100;
+  coefficients[11][1] = 10;
+  coefficients[12][0] = 100;
+  coefficients[12][1] = 10;
+  coefficients[13][0] = 100;
+  coefficients[13][1] = 10;
+  coefficients[14][0] = 100;
+  coefficients[14][1] = 10;
+  coefficients[15][0] = 100;
+  coefficients[15][1] = 10;
+  backlashCoefficients[0][0] = 10;
+  backlashCoefficients[1][0] = 10;
+  backlashCoefficients[2][0] = 10;
+  backlashCoefficients[3][0] = 10;
+  backlashCoefficients[4][0] = 10;
+  backlashCoefficients[5][0] = 10;
+  backlashCoefficients[6][0] = 10;
+  backlashCoefficients[7][0] = 10;
+  backlashCoefficients[8][0] = 10;
+  backlashCoefficients[9][0] = 10;
+  backlashCoefficients[10][0] = 10;
+  backlashCoefficients[11][0] = 10;
+  backlashCoefficients[12][0] = 10;
+  backlashCoefficients[13][0] = 10;
+  backlashCoefficients[14][0] = 10;
+  backlashCoefficients[15][0] = 10;
 }
 
-void getResults10Servo(double** params, double** backlashes) {
+void getResults10Servo(double** coefficients, double** backlashCoefficients) {
   // LURTN
-  params[0][0] = 1.2942268654268088e+002;
-  params[0][1] = 1.6668375402407262e+000;
-  backlashes[0][0] = 10;
+  coefficients[0][0] = 1.2942268654268088e+002;
+  coefficients[0][1] = 1.6668375402407262e+000;
+  backlashCoefficients[0][0] = 10;
   // LULNG
-  params[1][0] = 5.5452380952380930e+002;
-  params[1][1] = -2.6484593837534930e+000;
-  params[1][2] = 1.1929477673422232e-002;
-  params[1][3] = -2.7138883234954693e-005;
-  backlashes[1][0] = 10;
+  coefficients[1][0] = 5.5452380952380930e+002;
+  coefficients[1][1] = -2.6484593837534930e+000;
+  coefficients[1][2] = 1.1929477673422232e-002;
+  coefficients[1][3] = -2.7138883234954693e-005;
+  backlashCoefficients[1][0] = 10;
   // LLRTN
-  params[2][0] = 1.5442914556378040e+002;
-  params[2][1] = 1.5882527835305206e+000;
-  backlashes[2][0] = 10;
+  coefficients[2][0] = 1.5442914556378040e+002;
+  coefficients[2][1] = 1.5882527835305206e+000;
+  backlashCoefficients[2][0] = 10;
   // LLLNG
-  params[3][0] = 1.3666666666666668e+002;
-  params[3][1] = 2.8253968253968250e+000;
-  params[3][2] = -1.3016971494480146e-002;
-  params[3][3] = 3.0757400999615536e-005;
-  backlashes[3][0] = 10;
+  coefficients[3][0] = 1.3666666666666668e+002;
+  coefficients[3][1] = 2.8253968253968250e+000;
+  coefficients[3][2] = -1.3016971494480146e-002;
+  coefficients[3][3] = 3.0757400999615536e-005;
+  backlashCoefficients[3][0] = 10;
   // RLLNG
-  params[4][0] = 5.7880952380952260e+002;
-  params[4][1] = -2.3641456582632174e+000;
-  params[4][2] = 9.3590377327392710e-003;
-  params[4][3] = -2.1711106587961670e-005;
-  backlashes[4][0] = 10;
+  coefficients[4][0] = 5.7880952380952260e+002;
+  coefficients[4][1] = -2.3641456582632174e+000;
+  coefficients[4][2] = 9.3590377327392710e-003;
+  coefficients[4][3] = -2.1711106587961670e-005;
+  backlashCoefficients[4][0] = 10;
   // RLRTN
-  params[5][0] = 1.3774938998134064e+002;
-  params[5][1] = 1.5490885603559636e+000;
-  backlashes[5][0] = 10;
+  coefficients[5][0] = 1.3774938998134064e+002;
+  coefficients[5][1] = 1.5490885603559636e+000;
+  backlashCoefficients[5][0] = 10;
   // RULNG
-  params[6][0] = 1.8559523809523685e+002;
-  params[6][1] = 2.1031746031746907e+000;
-  params[6][2] = -7.4147305981224840e-003;
-  params[6][3] = 1.8092588823305492e-005;
-  backlashes[6][0] = 10;
+  coefficients[6][0] = 1.8559523809523685e+002;
+  coefficients[6][1] = 2.1031746031746907e+000;
+  coefficients[6][2] = -7.4147305981224840e-003;
+  coefficients[6][3] = 1.8092588823305492e-005;
+  backlashCoefficients[6][0] = 10;
   // RURTN
-  params[7][0] = 1.6024944124341286e+002;
-  params[7][1] = 1.6079886813344540e+000;
-  backlashes[7][0] = 10;
+  coefficients[7][0] = 1.6024944124341286e+002;
+  coefficients[7][1] = 1.6079886813344540e+000;
+  backlashCoefficients[7][0] = 10;
   // GALNG
-  params[8][0] = 5.3464285714285590e+002;
-  params[8][1] = -2.8109243697478114e+000;
-  params[8][2] = 1.3346515076618000e-002;
-  params[8][3] = -3.2566659881943620e-005;
-  backlashes[8][0] = 10;
+  coefficients[8][0] = 5.3464285714285590e+002;
+  coefficients[8][1] = -2.8109243697478114e+000;
+  coefficients[8][2] = 1.3346515076618000e-002;
+  coefficients[8][3] = -3.2566659881943620e-005;
+  backlashCoefficients[8][0] = 10;
   // GARTN
-  params[9][0] = 1.4526246180975622e+002;
-  params[9][1] = 1.5686194098710244e+000;
-  backlashes[9][0] = 10;
+  coefficients[9][0] = 1.4526246180975622e+002;
+  coefficients[9][1] = 1.5686194098710244e+000;
+  backlashCoefficients[9][0] = 10;
 }
 
-void getResults4Servos_SignedOutcome(float** params, float** backlashes) {
+void getResults4Servos_SignedOutcome(float** coefficients, float** backlashCoefficients) {
   // https://www.mathportal.org/calculators/polynomials-solvers/polynomial-graphing-calculator.php
-  params[0][0] = 100;
-  params[0][1] = 10;
+  coefficients[0][0] = 100;
+  coefficients[0][1] = 10;
   //  turning point of servo1: 5.125
-  params[1][0] = 100;
-  params[1][1] = 10;
-  params[1][2] = -1;
-  params[2][0] = 100;
-  params[2][1] = 10;
-  params[2][2] = -1;
-  params[2][3] = 1;
-  params[3][0] = -100;
-  params[3][1] = 10;
-  backlashes[0][0] = 15;
-  backlashes[1][0] = 15;
-  backlashes[2][0] = 15;
-  backlashes[3][0] = 15;
+  coefficients[1][0] = 100;
+  coefficients[1][1] = 10;
+  coefficients[1][2] = -1;
+  coefficients[2][0] = 100;
+  coefficients[2][1] = 10;
+  coefficients[2][2] = -1;
+  coefficients[2][3] = 1;
+  coefficients[3][0] = -100;
+  coefficients[3][1] = 10;
+  backlashCoefficients[0][0] = 15;
+  backlashCoefficients[1][0] = 15;
+  backlashCoefficients[2][0] = 15;
+  backlashCoefficients[3][0] = 15;
 }
 
 test(test_4_Servos_polynomials_of_different_order_forwards) {
