@@ -120,15 +120,15 @@ void setup() {
 
 ###  prfServo and prfServo2
 
-Whereas the class `prfServo` is stateless and uses a linear transformation, the class `prfServo2` is nonlinear and stateful. It lets you compensate the mechanical play. If direction changes, an backlash polynomial is added.
+`prfServo` is stateless and uses a polynomial for the linear transformation. `prfServo2` is nonlinear and stateful. `prfServo2` compensates the mechanical play with an backlash polynomial.
 
 **prfServo**
 
-![y_{n} = c_{0} + c_{1}x + c_{2}x^{2} + c_{3}x^{3}](res/Tex2Img_1563614209.png)
+![y(x) = c_{0} + c_{1}x + c_{2}x^{2} + c_{3}x^{3}](res/tex2img_prfServo.png)
 
 **prfServo2**
 
-![y_{n} = \begin{cases}c_{0} + c_{1}x_{n} + c_{2}x_{n}^{2} + c_{3}x_{n}^{3} & x_{n} > x_{n-1}\\c_{0} + c_{1}x_{n} + c_{2}x_{n}^{2} + c_{3}x_{n}^{3} + b_{0} + b_{1}x_{n} + b_{2}x_{n}^{2} + b_{3}x_{n}^{3} & x_{n} < x_{n-1}\end{cases}](res/Tex2Img_1563614995.png)
+![y(x_{n}) = \begin{cases}c_{0} + c_{1}x_{n} + c_{2}x_{n}^{2} + c_{3}x_{n}^{3} & x_{n} > x_{n-1}\\c_{0} + c_{1}x_{n} + c_{2}x_{n}^{2} + c_{3}x_{n}^{3} + b_{0} + b_{1}x_{n} + b_{2}x_{n}^{2} + b_{3}x_{n}^{3} & x_{n} < x_{n-1}\end{cases}](res/tex2img_prfServo2.png)
 
 
 ### Template parameters
@@ -190,6 +190,9 @@ prfServo was written in 2018 for the *[LnR Actuator](https://www.instructables.c
 In 2019, prfServo2 was added to not only support a correct transformation but also compensate the mechanical play.
 
 ## Change History
+
+### 0.0.1.4
+- Use of the term coefficients instead of the missleading term "params".
 
 ### 0.0.1.3
 - Use of the term backlash instead of offset in implementation and in documentation.
