@@ -6,7 +6,7 @@ This example uses the Adafruit 16-channel PWM & Servo Shield
 The program demonstrates sub-millimeter accuracy of the LnR-Actuator
 -> https://www.instructables.com/id/Linear-and-Rotation-Actuator/
 
-Written by Stefan Grimm, 2019 - 2021.
+Written by Stefan Grimm, 2019 - 2025.
 Released into the public domain.
 */
 
@@ -24,19 +24,19 @@ public:
 
   void get(float** coefficients, float** backlashCoefficients) const {
     // LnR-Actuator, measured values (lng)
-    // params
+    // coefficients
     // 0  2180
     // 10 1750
     // 20 1460
     // 30 1225
     // 40  970
-    // backlashes
+    // backlash coefficients
     // 0   0
     // 10  0
     // 20  0
     // 30  5
     // 40 10
-    // Calculated polynomial parameters on: https://arachnoid.com/polysolve/
+    // Calculated polynomial coefficients on: https://arachnoid.com/polysolve/
     coefficients[0][0] = 2.1798571428571426e+003;
     coefficients[0][1] = -5.2488095238095240e+001;
     coefficients[0][2] = 1.0892857142857144e+000;

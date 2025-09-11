@@ -4,7 +4,7 @@ This example uses the Servo library "Servo.h".
 This demo will drive 2 servos, one after the other
 on the pins 9 and 10 of your Arduino.
 
-Written by Stefan Grimm, 2018.
+Written by Stefan Grimm, 2018 - 2025.
 Released into the public domain.
 */
 #include "Arduino.h"

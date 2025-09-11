@@ -4,7 +4,7 @@ This example uses the Servo library "Servo.h".
 This demo will drive 2 servos, one after the other
 on the pins 9 and 10 of your Arduino.
 
-Written by Stefan Grimm, 2018.
+Written by Stefan Grimm, 2018 - 2025.
 Released into the public domain.
 */
  
@@ -20,20 +20,20 @@ class prfImplServoLib :  public prfServoImplBase<uint8_t> {
     _servo1.attach(10);
   }
 
-  void put(float** params) {
+  void put(float** coefficients) {
     Serial.print("Servo 0: ");
-    Serial.print(params[0][0]);
+    Serial.print(coefficients[0][0]);
     Serial.print(" + ");
-    Serial.print(params[0][1]);
+    Serial.print(coefficients[0][1]);
     Serial.print("x + ");
-    Serial.print(params[0][2]);
+    Serial.print(coefficients[0][2]);
     Serial.println("x^2");
     Serial.print("Servo 1: ");
-    Serial.print(params[1][0]);
+    Serial.print(coefficients[1][0]);
     Serial.print(" + ");
-    Serial.print(params[1][1]);
+    Serial.print(coefficients[1][1]);
     Serial.print("x + ");
-    Serial.print(params[1][2]);
+    Serial.print(coefficients[1][2]);
     Serial.println("x^2");
   }
 
@@ -65,8 +65,8 @@ void setup() {
   Serial.println((uint8_t)(val << 6), BIN);
   
   servoAtPin9and10.begin();
-  servoAtPin9and10.calcParams(0, 5, x[0], y[0]);
-  servoAtPin9and10.calcParams(1, 5, x[1], y[1]);
+  servoAtPin9and10.calcCoefficients(0, 5, x[0], y[0]);
+  servoAtPin9and10.calcCoefficients(1, 5, x[1], y[1]);
 
   servoAtPin9and10.put();
 }

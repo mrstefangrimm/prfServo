@@ -7,7 +7,7 @@ The program demonstrates sub-millimeter accuracy of the LnR Actuator
 This example uses the Adafruit 16-channel PWM & Servo Shield
 -> https://www.adafruit.com/product/1411
 
-Written by Stefan Grimm, 2019 - 2021.
+Written by Stefan Grimm, 2019 - 2025.
 Released into the public domain.
 */
 

@@ -23,7 +23,7 @@ This file is a modification of the servo example distributed with the product me
   Written by Limor Fried/Ladyada for Adafruit Industries.
   BSD license, all text above must be included in any redistribution "
 
-Written by Stefan Grimm, 2018-2019.
+Written by Stefan Grimm, 2018-2025.
 Released into the public domain.
 */
 
