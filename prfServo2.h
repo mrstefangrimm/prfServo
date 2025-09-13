@@ -19,9 +19,7 @@
 #ifndef prfServo2_h
 #define prfServo2_h
 
-#ifndef Arduino_h
-#include <Arduino.h>
-#endif
+#include <inttypes.h>
 
 template<typename TOUT = uint16_t, typename TMATH = float>
 class prfServo2ImplBase {

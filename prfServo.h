@@ -19,9 +19,7 @@
 #ifndef prfServo_h
 #define prfServo_h
 
-#ifndef Arduino_h
-#include <Arduino.h>
-#endif
+#include <inttypes.h>
 
 #include "PolynomialRegression.h"
 
