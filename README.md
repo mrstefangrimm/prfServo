@@ -18,22 +18,20 @@ The translation from plus length to servo arm position is different for each ser
 
 
 
-Arduino's [Servo](https://www.arduino.cc/en/Reference/Servo) library has a hardcoded mapping `position = map(value, 0, 180, 544,  2400);`. According to this calculation, a servo arm is at 0 &deg; when the pulse width is 544 µs and 180 &deg; when the pulse width is 2400 µs. I didn't measure that on my servos.
+Arduino's [Servo](https://www.arduino.cc/en/Reference/Servo) library has a hardcoded mapping `position = map(value, 0, 180, 544,  2400);`. According to this calculation, a servo arm is at 0 &deg; when the pulse width is 544 µs and 180 &deg; when the pulse width is 2400 µs. I didn't measure that on my any of my servos.
 
 The prfServo library let's you define a polynomial for each servo motor. prfServo allows you to do a software calibration and accurately and synchronously move multiple servo motors.
 
-The goal is to use 0&deg; to 180&deg; in the main loop, even though different pulse length values are written  to each servo.
+As an example you want to move 4 servos between 0&deg; and 180&deg;. Only with prfServo this will happen synchronously, because different pulse length values are written to each servo.
 
 ```c++
 void loop() {
   for (int angleDeg = 0; angleDeg < 180; angleDeg += 1) {
-    servoLib.write(0, angleDeg);  servoLib.write(1, angleDeg);
-    servoLib.write(2, angleDeg);  servoLib.write(3, angleDeg);
+    servoLib.write(0, angleDeg);  servoLib.write(1, angleDeg); servoLib.write(2, angleDeg);  servoLib.write(3, angleDeg);
     delay(10);
   }
   for (int angleDeg = 180; angleDeg > 0; angleDeg -= 1) {
-    servoLib.write(0, angleDeg);  servoLib.write(1, angleDeg);
-    servoLib.write(2, angleDeg);  servoLib.write(3, angleDeg);
+    servoLib.write(0, angleDeg);  servoLib.write(1, angleDeg);servoLib.write(2, angleDeg);  servoLib.write(3, angleDeg);
     delay(10);
   }
 }
@@ -105,6 +103,7 @@ void setup() {
 1. Examples in the examples folder
 1. [examples/ServoShield_LnRActuator_Demo](https://youtu.be/CnMcMh8CgUc) as video. Repeatability is not an issue. For longitudinal motion millimetres are used and for rotary motion degrees are used to position the pointer. The example instantiates the class `prfServo2`which uses two polynomials per servo and cancels the mechanical play
 1. [examples/ServoShield_PencilLeadDrive](https://youtu.be/KJdUGMOCTKk) as video. 4 properly calibrated and adjusted servos move a pencil lead around that is fixed in between. The *pencil lead drive* demo project uses polynomials with a degree of 3, determined with a five point calibration. The example instantiates the class `prfServo2` which uses two polynomials per servo and cancels the mechanical play
+2. [Comparison of polynominal regressing and inverse kinematic](res/notebooks_Jupyter_R2L.ipynb).
 
 ## Installation
 1. Download the source code archive from *[github](https://github.com/mrstefangrimm/prfServo/releases)*
