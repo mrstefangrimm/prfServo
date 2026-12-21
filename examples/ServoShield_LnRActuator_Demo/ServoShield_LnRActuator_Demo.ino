@@ -7,7 +7,7 @@ The program demonstrates sub-millimeter accuracy of the LnR Actuator
 This example uses the Adafruit 16-channel PWM & Servo Shield
 -> https://www.adafruit.com/product/1411
 
-Written by Stefan Grimm, 2019 - 2025.
+Written by Stefan Grimm, 2019 - 2026.
 Released into the public domain.
 */
 
@@ -60,7 +60,7 @@ private:
 };
 
 ServoShieldPCA9685Linear impl;
-// forward polynomial: 0b00000011 => order of three for longitudinal, order one for rotary motion
+// forward polynomial: 0b00000111 => order of three for longitudinal, order one for rotary motion
 // backward offset polynomial: 0b00000011 => order of three for longitudinal, order zero for rotary motion
 prfServo2<uint8_t, float, uint16_t, float> servoLib(&impl, 0b00000111, 0b00000011);
 
@@ -123,14 +123,14 @@ void loop() {
   for (int n = 0; n < 10; n++) {
     servoLib.write(1, 372);
     delay(500);
-    for (float n = 10.0; n < 20.0; n += 0.2) {
-      servoLib.write(0, n);
+    for (float pos = 10.0; pos < 20.0; pos += 0.2) {
+      servoLib.write(0, pos);
       delay(10);
     }
     delay(500);
     servoLib.write(1, 200);
-    for (float n = 20.0; n > 10.0; n -= 0.2) {
-      servoLib.write(0, n);
+    for (float pos = 20.0; pos > 10.0; pos -= 0.2) {
+      servoLib.write(0, pos);
       delay(10);
     }
     delay(500);

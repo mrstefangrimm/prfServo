@@ -52,14 +52,6 @@ void setup() {
   servoAtPin9and10.begin();
 }
 
-const uint16_t leftUnloadPos = 0;
-const uint16_t rightUnloadPos = 180;
-
-const uint16_t cardAPos = 60;
-const uint16_t cardBPos = 90;
-const uint16_t cardCPos = 120;
-
-
 // the loop function runs over and over again forever
 void loop() {
 

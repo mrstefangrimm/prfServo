@@ -2,13 +2,9 @@
 This example uses the Adafruit 16-channel PWM & Servo Shield
 -> http://www.adafruit.com/products/815
 
-This demo will drive 8 servos, one after the other
-on the first 8 pins of the PCA9685.
+This demo will drive 16 servos, one after another.
 
-This file is a modification of the servo example distributed with the product mentioned above:
-" This is an example for our Adafruit 16-channel PWM & Servo driver
-  Servo test - this will drive 8 servos, one after the other on the
-  first 8 pins of the PCA9685
+This file is a modification of the servo example distributed with the product mentioned above.
 
   Pick one up today in the adafruit shop!
   ------> http://www.adafruit.com/products/815
@@ -23,7 +19,7 @@ This file is a modification of the servo example distributed with the product me
   Written by Limor Fried/Ladyada for Adafruit Industries.
   BSD license, all text above must be included in any redistribution "
 
-Written by Stefan Grimm, 2018-2025.
+Written by Stefan Grimm, 2018-2026.
 Released into the public domain.
 */
 
@@ -86,6 +82,6 @@ void loop() {
   delay(500);
 
   servonum++;
-  if (servonum > 8) servonum = 0;
+  if (servonum >= 16) servonum = 0;
 }
 
