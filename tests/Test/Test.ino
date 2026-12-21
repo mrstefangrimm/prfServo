@@ -1,7 +1,7 @@
 /*
 Unit tests for the prfServo Arduino library
 
-Written by Stefan Grimm, 2019 - 2025.
+Written by Stefan Grimm, 2019 - 2026.
 Released into the public domain.
 */
 
@@ -10,17 +10,16 @@ Released into the public domain.
 
 #include "prfServo.h"
 
-class prfServoImplMockUnit16 : public prfServoImplBase<uint16_t, double>
-{
+class prfServoImplMockUnit16 : public prfServoImplBase<uint16_t, double> {
 public:
 
-  void(*getStub)(double** coefficients);
+  void (*getStub)(double** coefficients);
   void get(double** coefficients) const override {
     getStub(coefficients);
   }
 
   double** putStub;
-  void put(double** coefficients)  override {
+  void put(double** coefficients) override {
     putStub = coefficients;
   }
 
@@ -33,14 +32,12 @@ public:
     writeStubNum = num;
     writeStubVal = servoVal;
   }
-
 };
 
-class prfServoImplMockInt32 : public prfServoImplBase<int32_t>
-{
+class prfServoImplMockInt32 : public prfServoImplBase<int32_t> {
 public:
 
-  void(*getStub)(float** coefficients);
+  void (*getStub)(float** coefficients);
   void get(float** coefficients) const override {
     getStub(coefficients);
   }
@@ -54,7 +51,6 @@ public:
     writeStubNum = num;
     writeStubVal = servoVal;
   }
-
 };
 
 void getResults4Servo(double** coefficients) {
@@ -189,7 +185,7 @@ test(test_4_Servos_polynomials_of_different_order) {
   // Servo 2: order 3, 100 + 10*x + 5*x*x + 2*x*x*x
   // Servo 3: order 0, 80
   impl.getStub = &getResults4Servo;
-  
+
   prfServo<uint8_t, uint8_t, uint16_t, double> fourServos(&impl, 0x39);
 
   int freeMemBeforeHeapAlloc = freeMemory();
@@ -214,6 +210,11 @@ test(test_4_Servos_polynomials_of_different_order) {
   fourServos.write(3, 10);
   assertEqual(80, impl.writeStubVal);
 
+  // out-of-range servo index is ignored
+  impl.writeStubVal = 0;
+  fourServos.write(4, 10);
+  assertEqual(0, impl.writeStubVal);
+
   fourServos.end();
   assertEqual(freeMemBeforeHeapAlloc, freeMemory());
 }
@@ -228,8 +229,7 @@ test(test_8_Servos_same_polynomial) {
   int freeMemBeforeHeapAlloc = freeMemory();
   eightServos.begin();
 
-  for (int servo = 0; servo < 8; servo++)
-  {
+  for (int servo = 0; servo < 8; servo++) {
     for (int valIn = 0; valIn <= 255; valIn += 5) {
       impl.writeStubNum = 0;
       impl.writeStubVal = 0;
@@ -238,7 +238,7 @@ test(test_8_Servos_same_polynomial) {
       assertEqual(100 + 10 * valIn, impl.writeStubVal);
     }
   }
-  
+
   eightServos.end();
   assertEqual(freeMemBeforeHeapAlloc, freeMemory());
 }
@@ -253,8 +253,7 @@ test(test_16_Servos_same_polynomial) {
   int freeMemBeforeHeapAlloc = freeMemory();
   sixteenServos.begin();
 
-  for (int servo = 0; servo < 16; servo++)
-  {
+  for (int servo = 0; servo < 16; servo++) {
     for (int valIn = 0; valIn <= 255; valIn += 5) {
       impl.writeStubNum = 0;
       impl.writeStubVal = 0;
@@ -286,21 +285,21 @@ test(test_4_Servos_float_in_int32_out_float_math) {
   for (float f = -1; f < 1; f += 0.05) {
     impl.writeStubVal = 0;
     fourServos.write(0, f);
-    assertEqual((int32_t)(round(100 + 1000*f)), impl.writeStubVal);
+    assertEqual((int32_t)(round(100 + 1000 * f)), impl.writeStubVal);
   }
 
   // Servo 1
   for (float f = -1; f < 1; f += 0.05) {
     impl.writeStubVal = 0;
     fourServos.write(1, f);
-    assertEqual((int32_t)(round(100 + 1000*f - 10000*f*f)), impl.writeStubVal);
+    assertEqual((int32_t)(round(100 + 1000 * f - 10000 * f * f)), impl.writeStubVal);
   }
 
   // Servo 2
   for (float f = -1; f < 1; f += 0.05) {
     impl.writeStubVal = 0;
     fourServos.write(2, f);
-    assertEqual((int32_t)(round(100 + 1000*f - 10000*f*f + 200000*f*f*f)), impl.writeStubVal);
+    assertEqual((int32_t)(round(100 + 1000 * f - 10000 * f * f + 200000 * f * f * f)), impl.writeStubVal);
   }
 
   // Servo 4
@@ -309,7 +308,7 @@ test(test_4_Servos_float_in_int32_out_float_math) {
     fourServos.write(3, f);
     assertEqual((int32_t)(round(-100 + 10 * f)), impl.writeStubVal);
   }
- 
+
   fourServos.end();
   assertEqual(freeMemBeforeHeapAlloc, freeMemory());
 }
@@ -333,9 +332,9 @@ test(test_4_Servos_calculate_polynomials_of_different_order) {
   //  204 415
   //  229 440
   //  255 465
-  const uint8_t posVals[11] = {0, 25, 51, 76, 102, 127, 153, 178, 204, 229, 255 };
+  const uint8_t posVals[11] = { 0, 25, 51, 76, 102, 127, 153, 178, 204, 229, 255 };
   uint16_t servoVals[11] = { 210, 245, 275, 305, 335, 355, 380, 395, 415, 440, 465 };
-    
+
   prfServo<uint8_t, uint8_t, uint16_t, double> fourServos(&impl, 0x39);
 
   int freeMemBeforeHeapAlloc = freeMemory();
@@ -383,14 +382,12 @@ test(test_10_Servos_process_time) {
   unsigned long begin = micros();
 
   // forward
-  for (int servo = 0; servo < 10; servo++)
-  {
+  for (int servo = 0; servo < 10; servo++) {
     tenServos.write(servo, 200);
   }
 
   // backward
-  for (int servo = 0; servo < 10; servo++)
-  {
+  for (int servo = 0; servo < 10; servo++) {
     tenServos.write(servo, 180);
   }
 
@@ -413,13 +410,11 @@ test(test_10_Servos_process_time) {
   Serial.println("---");
 }
 
-void setup()
-{
+void setup() {
   Serial.begin(9600);
-  while(!Serial) {}
+  while (!Serial) {}
 }
 
-void loop()
-{
+void loop() {
   Test::run();
 }

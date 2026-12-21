@@ -1,7 +1,7 @@
 /*
 Unit tests for the prfServo2 Arduino library
 
-Written by Stefan Grimm, 2019 - 2025.
+Written by Stefan Grimm, 2019 - 2026.
 Released into the public domain.
 */
 
@@ -10,11 +10,10 @@ Released into the public domain.
 
 #include "prfServo2.h"
 
-class prfServoImplMockUnit16 : public prfServo2ImplBase<uint16_t, double>
-{
+class prfServoImplMockUnit16 : public prfServo2ImplBase<uint16_t, double> {
 public:
 
-  void(*getStub)(double** coefficientss, double** backlashCoefficients);
+  void (*getStub)(double** coefficientss, double** backlashCoefficients);
   void get(double** coefficients, double** backlashCoefficients) const override {
     getStub(coefficients, backlashCoefficients);
   }
@@ -28,14 +27,12 @@ public:
     writeStubNum = num;
     writeStubVal = servoVal;
   }
-
 };
 
-class prfServoImplMockInt32 : public prfServo2ImplBase<int32_t>
-{
+class prfServoImplMockInt32 : public prfServo2ImplBase<int32_t> {
 public:
 
-  void(*getStub)(float** coefficients, float** backlashCoefficients);
+  void (*getStub)(float** coefficients, float** backlashCoefficients);
   void get(float** coefficients, float** backlashCoefficients) const override {
     getStub(coefficients, backlashCoefficients);
   }
@@ -49,7 +46,6 @@ public:
     writeStubNum = num;
     writeStubVal = servoVal;
   }
-
 };
 
 void getResults4Servo(double** coefficients, double** backlashCoefficients) {
@@ -299,8 +295,7 @@ test(test_8_Servos_same_polynomial_forwards) {
   int freeMemBeforeHeapAlloc = freeMemory();
   eightServos.begin();
 
-  for (int servo = 0; servo < 8; servo++)
-  {
+  for (int servo = 0; servo < 8; servo++) {
     for (int valIn = 0; valIn <= 255; valIn += 5) {
       impl.writeStubNum = 0;
       impl.writeStubVal = 0;
@@ -324,8 +319,7 @@ test(test_16_Servos_same_polynomial_forwards) {
   int freeMemBeforeHeapAlloc = freeMemory();
   sixteenServos.begin();
 
-  for (int servo = 0; servo < 16; servo++)
-  {
+  for (int servo = 0; servo < 16; servo++) {
     for (int valIn = 0; valIn <= 255; valIn += 5) {
       impl.writeStubNum = 0;
       impl.writeStubVal = 0;
@@ -344,10 +338,10 @@ test(test_4_Servos_polynomials_of_different_order_backwards_forwards) {
   prfServoImplMockUnit16 impl;
   // Servo 0: order 1 + order 0, (100 + 10*x), backwards + 40
   // Servo 1: order 2 + order 0, (100 + 10*x + 5*x*x), backwards + 30
-  // Servo 2: order 3 + order 0, (100 + 10*x + 5*x*x + 2*x*x*x), backwards + 20 
+  // Servo 2: order 3 + order 0, (100 + 10*x + 5*x*x + 2*x*x*x), backwards + 20
   // Servo 3: order 0 + order 0, 80, backwards + 10
   impl.getStub = &getResults4Servo;
-  
+
   prfServo2<uint8_t, uint8_t, uint16_t, double> fourServos(&impl, 0x39, 0x00);
 
   int freeMemBeforeHeapAlloc = freeMemory();
@@ -361,7 +355,17 @@ test(test_4_Servos_polynomials_of_different_order_backwards_forwards) {
 
   // backward
   impl.writeStubVal = 0;
-  fourServos.write(2680, 254);
+  fourServos.write(0, 254);
+  assertEqual(2680, impl.writeStubVal);
+
+  // repeating same position while moving backwards keeps backlash applied
+  impl.writeStubVal = 0;
+  fourServos.write(0, 254);
+  assertEqual(2680, impl.writeStubVal);
+
+  // out-of-range servo index is ignored
+  impl.writeStubVal = 0;
+  fourServos.write(4, 100);
   assertEqual(0, impl.writeStubVal);
 
   impl.writeStubVal = 0;
@@ -380,7 +384,7 @@ test(test_4_Servos_polynomials_of_different_order_backwards_forwards) {
   impl.writeStubVal = 0;
   fourServos.write(0, 5);
   assertEqual(150, impl.writeStubVal);
-  
+
   // Servo 1
   // forward to 5
   impl.writeStubVal = 0;
@@ -410,6 +414,9 @@ test(test_4_Servos_polynomials_of_different_order_backwards_forwards) {
   impl.writeStubVal = 0;
   fourServos.write(3, 3);
   assertEqual(90, impl.writeStubVal);
+
+  fourServos.end();
+  assertEqual(freeMemBeforeHeapAlloc, freeMemory());
 }
 
 test(test_4_Servos_polynomials_of_different_order_backwards_forwards_inverse) {
@@ -417,7 +424,7 @@ test(test_4_Servos_polynomials_of_different_order_backwards_forwards_inverse) {
   prfServoImplMockUnit16 impl;
   // Servo 0: order 0 + order 1, 400, backwards - (100 + 10*x)
   // Servo 1: order 0 + order 2, 300, backwards - (100 + 10*x + 5*x*x)
-  // Servo 2: order 0 + order 3, 200, backwards - (100 + 10*x + 5*x*x + 2*x*x*x) 
+  // Servo 2: order 0 + order 3, 200, backwards - (100 + 10*x + 5*x*x + 2*x*x*x)
   // Servo 3: order 0 + order 0, 100, backwards - 80
   impl.getStub = &getResults4ServoInverse;
 
@@ -465,6 +472,9 @@ test(test_4_Servos_polynomials_of_different_order_backwards_forwards_inverse) {
   impl.writeStubVal = 0;
   fourServos.write(3, 3);
   assertEqual(20, impl.writeStubVal);
+
+  fourServos.end();
+  assertEqual(freeMemBeforeHeapAlloc, freeMemory());
 }
 
 test(test_4_Servos_negative_backlashes_backwards) {
@@ -483,8 +493,7 @@ test(test_4_Servos_negative_backlashes_backwards) {
   }
 
   // backward
-  for (int servo = 0; servo < 4; servo++)
-  {
+  for (int servo = 0; servo < 4; servo++) {
     for (int valIn = 250; valIn >= 0; valIn -= 5) {
       impl.writeStubNum = 0;
       impl.writeStubVal = 0;
@@ -513,8 +522,7 @@ test(test_8_Servos_same_polynomial_backwards) {
     eightServos.write(n, 255);
   }
 
-  for (int servo = 0; servo < 8; servo++)
-  {
+  for (int servo = 0; servo < 8; servo++) {
     for (int valIn = 250; valIn >= 0; valIn -= 5) {
       impl.writeStubNum = 0;
       impl.writeStubVal = 0;
@@ -523,7 +531,7 @@ test(test_8_Servos_same_polynomial_backwards) {
       assertEqual((100 + 10 * valIn) + 10, impl.writeStubVal);
     }
   }
-  
+
   eightServos.end();
   assertEqual(freeMemBeforeHeapAlloc, freeMemory());
 }
@@ -543,8 +551,7 @@ test(test_16_Servos_same_polynomial_backwards) {
     sixteenServos.write(n, 255);
   }
 
-  for (int servo = 0; servo < 16; servo++)
-  {
+  for (int servo = 0; servo < 16; servo++) {
     for (int valIn = 250; valIn >= 0; valIn -= 5) {
       impl.writeStubNum = 0;
       impl.writeStubVal = 0;
@@ -572,8 +579,8 @@ test(test_4_Servos_float_in_int32_out_float_math_forwards_backwards) {
   int freeMemBeforeHeapAlloc = freeMemory();
   fourServos.begin();
 
-  // Set servos to a value below the tested range
-  // It is going backwards (e.g. uses the backlash) because the initial value is zero.
+  // Set servos to a value below the tested range so the tested sweep moves forwards.
+  // First write does not apply backlash.
   for (int n = 0; n < 4; n++) {
     fourServos.write(n, -3);
   }
@@ -582,58 +589,63 @@ test(test_4_Servos_float_in_int32_out_float_math_forwards_backwards) {
   for (float f = -1; f < 1; f += 0.1) {
     impl.writeStubVal = 0;
     fourServos.write(0, f);
-    assertEqual((int32_t)round(100 + 10*f), impl.writeStubVal);
+    assertEqual((int32_t)round(100 + 10 * f), impl.writeStubVal);
   }
 
   // Servo 1
   for (float f = -1; f < 1; f += 0.1) {
     impl.writeStubVal = 0;
     fourServos.write(1, f);
-    assertEqual((int32_t)round(100 + 10*f - 1*f*f), impl.writeStubVal);
+    assertEqual((int32_t)round(100 + 10 * f - 1 * f * f), impl.writeStubVal);
   }
 
   // Servo 2
   for (float f = -1; f < 1; f += 0.1) {
     impl.writeStubVal = 0;
     fourServos.write(2, f);
-    assertEqual((int32_t)round(100 + 10*f - 1*f*f + 1*f*f*f), impl.writeStubVal);
+    assertEqual((int32_t)round(100 + 10 * f - 1 * f * f + 1 * f * f * f), impl.writeStubVal);
   }
 
-  // Servo 4
+  // Servo 3
   for (float f = -1; f < 1; f += 0.1) {
     impl.writeStubVal = 0;
     fourServos.write(3, f);
     assertEqual((int32_t)round(-100 + 10 * f), impl.writeStubVal);
   }
 
+  // Set servos above the tested range so the first step goes backwards.
+  for (int n = 0; n < 4; n++) {
+    fourServos.write(n, 3);
+  }
+
   // Servo 0
-  for (float f = 1; f < -1; f -= 0.1) {
+  for (float f = 1; f > -1; f -= 0.1) {
     impl.writeStubVal = 0;
     fourServos.write(0, f);
     assertEqual((int32_t)round(100 + 10 * f + 15), impl.writeStubVal);
   }
 
   // Servo 1
-  for (float f = 1; f < -1; f -= 0.1) {
+  for (float f = 1; f > -1; f -= 0.1) {
     impl.writeStubVal = 0;
     fourServos.write(1, f);
-    assertEqual((int32_t)round(100 + 10 * f - 1 * f*f + 15), impl.writeStubVal);
+    assertEqual((int32_t)round(100 + 10 * f - 1 * f * f + 15), impl.writeStubVal);
   }
 
   // Servo 2
-  for (float f = 1; f < -1; f -= 0.1) {
+  for (float f = 1; f > -1; f -= 0.1) {
     impl.writeStubVal = 0;
     fourServos.write(2, f);
-    assertEqual((int32_t)round(100 + 10 * f - 1 * f*f + 1 * f*f*f + 15), impl.writeStubVal);
+    assertEqual((int32_t)round(100 + 10 * f - 1 * f * f + 1 * f * f * f + 15), impl.writeStubVal);
   }
 
-  // Servo 4
-  for (float f = 1; f < -1; f -= 0.1) {
+  // Servo 3
+  for (float f = 1; f > -1; f -= 0.1) {
     impl.writeStubVal = 0;
     fourServos.write(3, f);
     assertEqual((int32_t)round(-100 + 10 * f + 15), impl.writeStubVal);
   }
- 
+
   fourServos.end();
   assertEqual(freeMemBeforeHeapAlloc, freeMemory());
 }
@@ -652,14 +664,12 @@ test(test_10_Servos_process_time) {
   unsigned long begin = micros();
 
   // forward
-  for (int servo = 0; servo < 10; servo++)
-  {
+  for (int servo = 0; servo < 10; servo++) {
     tenServos.write(servo, 200);
   }
 
   // backward
-  for (int servo = 0; servo < 10; servo++)
-  {
+  for (int servo = 0; servo < 10; servo++) {
     tenServos.write(servo, 180);
   }
 
@@ -682,13 +692,11 @@ test(test_10_Servos_process_time) {
   Serial.println("---");
 }
 
-void setup()
-{
+void setup() {
   Serial.begin(9600);
-  while(!Serial) {}
+  while (!Serial) {}
 }
 
-void loop()
-{
+void loop() {
   Test::run();
 }

@@ -27,14 +27,18 @@ class prfImplServoLib :  public prfServoImplBase<uint8_t> {
     Serial.print(coefficients[0][1]);
     Serial.print("x + ");
     Serial.print(coefficients[0][2]);
-    Serial.println("x^2");
+    Serial.print("x^2 + ");
+    Serial.print(coefficients[0][3]);
+    Serial.println("x^3");
     Serial.print("Servo 1: ");
     Serial.print(coefficients[1][0]);
     Serial.print(" + ");
     Serial.print(coefficients[1][1]);
     Serial.print("x + ");
     Serial.print(coefficients[1][2]);
-    Serial.println("x^2");
+    Serial.print("x^2 + ");
+    Serial.print(coefficients[1][3]);
+    Serial.println("x^3");
   }
 
   void write(uint8_t num, uint8_t servoVal) {
@@ -51,7 +55,7 @@ class prfImplServoLib :  public prfServoImplBase<uint8_t> {
 };
 
 prfImplServoLib impl;
-prfServo<uint8_t, uint16_t, uint8_t> servoAtPin9and10(&impl, 0x0F); // 0x0F = 2 times '11'; 3st order; a + b*x + c*x^2
+prfServo<uint8_t, uint16_t, uint8_t> servoAtPin9and10(&impl, 0x0F); // 0x0F = 2 times '11'; 3rd order; a + b*x + c*x^2 + d*x^3
 
 const uint16_t x[2][5] = { { 0, 64, 128, 192, 256 }, { 0, 64, 128, 192, 256 } }; 
 const uint8_t y[2][5] = { { 90, 170, 90, 10, 90 }, { 90, 170, 90, 10, 90 } };
