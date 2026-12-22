@@ -162,21 +162,21 @@ The unit tests use the [ArduinoUnit](https://github.com/mmurdoch/arduinounit) fr
 
 `prfServo<uint32_t, uint8_t, uint16_t, double> tenServos(&impl, 0x0777DD);`
 
-Memory usage: 210 Bytes
+Memory usage: 210 bytes
 
 `prfServo2<uint32_t, uint8_t, uint16_t, double> tenServos(&impl, 0x0777DD, 0x00000000);`
 
-Memory usage: 340 Bytes
+Memory usage: 340 bytes
 
 ### Processing Time Test
 
 `prfServo<uint32_t, uint8_t, uint16_t, double> tenServos(&impl, 0x0777DD);`
 
-Process time (10 writes): 2.53 ms
+Process time (10 writes): 0.67 milliseconds
 
 `prfServo2<uint32_t, uint8_t, uint16_t, double> tenServos(&impl, 0x0777DD, 0x00000000);`
 
-Process time (10 writes): 2.75 ms
+Process time (10 writes): 0.85 milliseconds
 
 ## License
 This Library is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
@@ -188,6 +188,14 @@ prfServo was written in 2018 for the *[LnR Actuator](https://www.instructables.c
 In 2019, prfServo2 was added to not only support a correct transformation but also compensate the mechanical play.
 
 ## Change History
+
+### 0.0.2
+
+- Increased speed by not using `pow`.
+
+### 0.0.1.5
+
+- Removed dependency to Arduino.h.
 
 ### 0.0.1.4
 - Use of the term coefficients instead of the misleading term "params".
