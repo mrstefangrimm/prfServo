@@ -5,33 +5,31 @@
 Arduino library to control multiple servo motors. A polynomial transformation up to a degree of 3 transforms the used target position to the value written to the servo. The prfServo library is a wrapper for existing servo libraries such as *[Servo](https://www.arduino.cc/en/Reference/Servo)* or the *[Adafruit Servo Shield](https://www.adafruit.com/product/1411)*.
 
 ## Motivation
-The translation from plus length to servo arm position is different for each servo motor. The table below shows the measured pulse widths of four servos.
+The translation from pulse length to servo arm position is different for each servo motor. The table below shows the measured pulse widths of four servos.
 
 | # | Servo arm at 0 &deg; | Servo arm at 180 &deg; | Range |
 | - | ------- | --------- | --------- |
 | 0 | 575 µs  | 2467 µs   | 1892 µs |
-|  1  |  687 µs | 2489 µs | 1802 µs |
-| 2 | 617 µs | 2370 µs | 1753 µs |
-| 3 | 713 µs | 2538 µs | 1825 µs |
+| 1 | 687 µs  | 2489 µs   | 1802 µs |
+| 2 | 617 µs  | 2370 µs   | 1753 µs |
+| 3 | 713 µs  | 2538 µs   | 1825 µs |
 
 > The table shows the measured pulse widths of four different servos. The measurement was made with the Arduino Servo library (values >= 544 are treated as pulse widths and not position in degrees).
 
+Arduino's [Servo](https://www.arduino.cc/en/Reference/Servo) library has a hardcoded mapping `position = map(value, 0, 180, 544, 2400);`. According to this calculation, a servo arm is at 0 &deg; when the pulse width is 544 µs and 180 &deg; when the pulse width is 2400 µs. I didn't measure that on any of my servos.
 
-
-Arduino's [Servo](https://www.arduino.cc/en/Reference/Servo) library has a hardcoded mapping `position = map(value, 0, 180, 544,  2400);`. According to this calculation, a servo arm is at 0 &deg; when the pulse width is 544 µs and 180 &deg; when the pulse width is 2400 µs. I didn't measure that on my any of my servos.
-
-The prfServo library let's you define a polynomial for each servo motor. prfServo allows you to do a software calibration and accurately and synchronously move multiple servo motors.
+The prfServo library lets you define a polynomial for each servo motor. prfServo allows you to do a software calibration and accurately and synchronously move multiple servo motors.
 
 As an example you want to move 4 servos between 0&deg; and 180&deg;. Only with prfServo this will happen synchronously, because different pulse length values are written to each servo.
 
 ```c++
 void loop() {
   for (int angleDeg = 0; angleDeg < 180; angleDeg += 1) {
-    servoLib.write(0, angleDeg);  servoLib.write(1, angleDeg); servoLib.write(2, angleDeg);  servoLib.write(3, angleDeg);
+    servoLib.write(0, angleDeg); servoLib.write(1, angleDeg); servoLib.write(2, angleDeg); servoLib.write(3, angleDeg);
     delay(10);
   }
   for (int angleDeg = 180; angleDeg > 0; angleDeg -= 1) {
-    servoLib.write(0, angleDeg);  servoLib.write(1, angleDeg);servoLib.write(2, angleDeg);  servoLib.write(3, angleDeg);
+    servoLib.write(0, angleDeg); servoLib.write(1, angleDeg); servoLib.write(2, angleDeg); servoLib.write(3, angleDeg);
     delay(10);
   }
 }
@@ -70,7 +68,8 @@ public:
       case 0: _servo0.write(servoVal); break;
       case 1: _servo1.write(servoVal); break;
       case 2: _servo2.write(servoVal); break;
-      case 3: _servo3.write(servoVal); break;    }
+      case 3: _servo3.write(servoVal); break;
+    }
   }
 private:
   Servo _servo0, _servo1, _servo2, _servo3;
@@ -79,7 +78,7 @@ private:
 
 `ServoPolyFit` is instantiated and the `servoLib` object is created.
 
-To save memory, the template parameters are chosen with care. The first template parameter is an `uint8_t` which allows 4 servos. The second template parameter is an `uint8_t` because in the main loop, values between 0 and 180 are used. It would be possible to use a `float `and make smaller steps in the main loop, but this costs memory. The third template parameter is the type that is used to write the values to the Servo library. The values are between 575 and 2538 and therefore an `uint16_t` is required. 
+To save memory, the template parameters are chosen with care. The first template parameter is an `uint8_t` which allows 4 servos. The second template parameter is an `uint8_t` because in the main loop, values between 0 and 180 are used. It would be possible to use a `float` and make smaller steps in the main loop, but this costs memory. The third template parameter is the type that is used to write the values to the Servo library. The values are between 575 and 2538 and therefore an `uint16_t` is required. 
 
 The degree of each polynomial is given to the constructor as an argument. Each polynomial has 2 bits to define its degree: `0b01010101` => 4 times 1st degree => 4 times a + b*x
 
@@ -101,25 +100,25 @@ void setup() {
 ## Examples
 
 1. Examples in the examples folder
-1. [examples/ServoShield_LnRActuator_Demo](https://youtu.be/CnMcMh8CgUc) as video. Repeatability is not an issue. For longitudinal motion millimetres are used and for rotary motion degrees are used to position the pointer. The example instantiates the class `prfServo2`which uses two polynomials per servo and cancels the mechanical play
-1. [examples/ServoShield_PencilLeadDrive](https://youtu.be/KJdUGMOCTKk) as video. 4 properly calibrated and adjusted servos move a pencil lead around that is fixed in between. The *pencil lead drive* demo project uses polynomials with a degree of 3, determined with a five point calibration. The example instantiates the class `prfServo2` which uses two polynomials per servo and cancels the mechanical play
-2. [Comparison of polynominal regressing and inverse kinematic](res/notebooks_Jupyter_R2L.ipynb).
+2. [examples/ServoShield_LnRActuator_Demo](https://youtu.be/CnMcMh8CgUc) as video. Repeatability is not an issue. For longitudinal motion millimetres are used and for rotary motion degrees are used to position the pointer. The example instantiates the class `prfServo2` which uses two polynomials per servo and cancels the mechanical play
+3. [examples/ServoShield_PencilLeadDrive](https://youtu.be/KJdUGMOCTKk) as video. 4 properly calibrated and adjusted servos move a pencil lead around that is fixed in between. The *pencil lead drive* demo project uses polynomials with a degree of 3, determined with a five point calibration. The example instantiates the class `prfServo2` which uses two polynomials per servo and cancels the mechanical play
+4. [Comparison of polynomial regression and inverse kinematic](res/notebooks_Jupyter_R2L.ipynb).
 
 ## Installation
 1. Download the source code archive from *[github](https://github.com/mrstefangrimm/prfServo/releases)*
-1. Unzip it to your Arduino/libraries folder
-1. Remove the version number from the folder name
-1. Include either `prfServo.h` or `prfServo2.h` in your Arduino sketch
-1. Inherit a class from `prfServoImplBase` resp. `prfServo2ImplBase`. This class wraps the existing servo library
-1. Implement `get()`, `begin()` and `write()`. `get()` defines the polynomial coefficients and `write()` writes the transformed values to the wrapped servo library
-1. Instantiate an object of the type `prfServo` resp. `prfServo2`
-1. Use your prfServo object to (indirectly) write values to the servo library
+2. Unzip it to your Arduino/libraries folder
+3. Remove the version number from the folder name
+4. Include either `prfServo.h` or `prfServo2.h` in your Arduino sketch
+5. Inherit a class from `prfServoImplBase` resp. `prfServo2ImplBase`. This class wraps the existing servo library
+6. Implement `get()`, `begin()` and `write()`. `get()` defines the polynomial coefficients and `write()` writes the transformed values to the wrapped servo library
+7. Instantiate an object of the type `prfServo` resp. `prfServo2`
+8. Use your prfServo object to (indirectly) write values to the servo library
 
 ## API
 
-###  prfServo and prfServo2
+### prfServo and prfServo2
 
-`prfServo` is stateless and uses a polynomial for the linear transformation. `prfServo2` is nonlinear and stateful. `prfServo2` compensates the mechanical play with an backlash polynomial.
+`prfServo` is stateless and uses a polynomial for the linear transformation. `prfServo2` is nonlinear and stateful. `prfServo2` compensates the mechanical play with a backlash polynomial.
 
 **prfServo**
 
@@ -132,7 +131,7 @@ void setup() {
 
 ### Template parameters
 
-`TORD` : Type of the attribute to store the polynomial order. Depends on how many Servos you use: ` uint8_t` : 1 - 4, `uint16_t` : 1 - 8, `uint32_t` : 1 - 16
+`TORD` : Type of the attribute to store the polynomial order. Depends on how many Servos you use: `uint8_t` : 1 - 4, `uint16_t` : 1 - 8, `uint32_t` : 1 - 16
 
 `TIN`: Type of the used target values. Choose `float` if your target position shall be e.g. 1.3 [mm/inch/...]. By choosing `uint8_t` you save memory and still have 256 points. 
 
@@ -142,16 +141,16 @@ void setup() {
 
 ### Classes
 `template<typename TOUT, typename TMATH> class prfServoImplBase` : 
-Derive from this class an write your own implementation. Make sure `TOUT` and `TMATH` have the same data type as the ones used for `prfServo`.
+Derive from this class and write your own implementation. Make sure `TOUT` and `TMATH` have the same data type as the ones used for `prfServo`.
 
 `template<typename TORD, typename TIN, typename TOUT, typename TMATH> class prfServo` : 
-Instantiate an object of this an use it as your Servo library.
+Instantiate an object of this and use it as your Servo library.
 
 `template<typename TOUT, typename TMATH> class prfServo2ImplBase` : 
-Derive from this class an write your own implementation. Make sure `TOUT` and `TMATH` have the same data type as the ones used for `prfServo`.
+Derive from this class and write your own implementation. Make sure `TOUT` and `TMATH` have the same data type as the ones used for `prfServo2`.
 
 `template<typename TORD, typename TIN, typename TOUT, typename TMATH> class prfServo2` :
-Instantiate an object of this an use it as your Servo library.
+Instantiate an object of this and use it as your Servo library.
 
 ## Tests
 
@@ -191,7 +190,7 @@ In 2019, prfServo2 was added to not only support a correct transformation but al
 ## Change History
 
 ### 0.0.1.4
-- Use of the term coefficients instead of the missleading term "params".
+- Use of the term coefficients instead of the misleading term "params".
 
 ### 0.0.1.3
 - Use of the term backlash instead of offset in implementation and in documentation.
