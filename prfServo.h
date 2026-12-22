@@ -26,15 +26,16 @@ template<typename TOUT = uint16_t, typename TMATH = float>
 class prfServoImplBase {
   public:
   prfServoImplBase() {}
+  prfServoImplBase(const prfServoImplBase&) = delete;
+  prfServoImplBase& operator=(const prfServoImplBase&) = delete;
+  prfServoImplBase(prfServoImplBase&&) = delete;
+  prfServoImplBase& operator=(prfServoImplBase&&) = delete;
   virtual ~prfServoImplBase() {}
   virtual void begin() = 0;
   virtual void end() {};
   virtual void write(uint8_t num, TOUT servoVal) = 0;
   virtual void get(TMATH** coefficients) const {}
   virtual void put(TMATH** coefficients) {}
-  private:
-  prfServoImplBase(const prfServoImplBase& s);
-  prfServoImplBase& operator=(const prfServoImplBase& s);
 };
 
 template<typename TORD = uint32_t, typename TIN = float, typename TOUT = uint16_t, typename TMATH = float>
@@ -44,6 +45,10 @@ class prfServo {
   prfServo(prfServoImplBase<TOUT, TMATH>* impl, TORD orderDesc)
     : _pImpl(impl), _coefficients(0), _orderDesc(orderDesc) {
   }
+  prfServo(const prfServo&) = delete;
+  prfServo& operator=(const prfServo&) = delete;
+  prfServo(prfServo&&) = delete;
+  prfServo& operator=(prfServo&&) = delete;
   ~prfServo() {
     _dispose();
   }
@@ -81,7 +86,7 @@ class prfServo {
     }
     int ord = _order(num);
     if (ord > 0) {
-      TMATH coffs[ord + 1] = {0};
+      TMATH coffs[4] = {0};
       PolynomialRegression::fitIt(numSamples, x, y, ord, coffs);
       
       for (int n=0; n<=ord; n++) {
@@ -131,8 +136,6 @@ class prfServo {
   }
 
   private:
-  prfServo(const prfServo& s);
-  prfServo& operator=(const prfServo& s);
   void _dispose() {
     if (_coefficients != 0) {
       for (int i = 0; i < N; ++i) {

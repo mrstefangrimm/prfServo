@@ -25,14 +25,15 @@ template<typename TOUT = uint16_t, typename TMATH = float>
 class prfServo2ImplBase {
   public:
   prfServo2ImplBase() {}
+  prfServo2ImplBase(const prfServo2ImplBase&) = delete;
+  prfServo2ImplBase& operator=(const prfServo2ImplBase&) = delete;
+  prfServo2ImplBase(prfServo2ImplBase&&) = delete;
+  prfServo2ImplBase& operator=(prfServo2ImplBase&&) = delete;
   virtual ~prfServo2ImplBase() {}
   virtual void begin() = 0;
   virtual void end() {};
   virtual void write(uint8_t num, TOUT servoVal) = 0;
   virtual void get(TMATH** coefficients, TMATH** backlashCoefficients) const {}
-  private:
-  prfServo2ImplBase(const prfServo2ImplBase& s);
-  prfServo2ImplBase& operator=(const prfServo2ImplBase& s);
 };
 
 template<typename TORD = uint32_t, typename TIN = float, typename TOUT = uint16_t, typename TMATH = float>
@@ -45,6 +46,10 @@ class prfServo2 {
       _movingBackMask(0) {
     memset(_currentPosIn, 0, N * sizeof(TIN));
   }
+  prfServo2(const prfServo2&) = delete;
+  prfServo2& operator=(const prfServo2&) = delete;
+  prfServo2(prfServo2&&) = delete;
+  prfServo2& operator=(prfServo2&&) = delete;
   ~prfServo2() {
     _dispose();
   }
@@ -136,8 +141,6 @@ class prfServo2 {
   }
 
   private:
-  prfServo2(const prfServo2& s);
-  prfServo2& operator=(const prfServo2& s);
   void _dispose() {
     if (_coefficients != 0) {
       for (int i = 0; i < N; ++i) {
